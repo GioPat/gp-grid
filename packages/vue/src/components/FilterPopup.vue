@@ -136,6 +136,10 @@ onUnmounted(() => {
   if (rafId !== null) cancelAnimationFrame(rafId);
 });
 
+const title = computed(() =>
+  formatLabel(props.labels.filterTitle, { column: props.column.headerName ?? props.column.field }),
+);
+
 // Position popup below the header
 const popupStyle = computed(() => ({
   position: "fixed" as const,
@@ -148,10 +152,14 @@ const popupStyle = computed(() => ({
 </script>
 
 <template>
-  <div ref="popupRef" class="gp-grid-filter-popup" :style="popupStyle">
-    <div class="gp-grid-filter-header">
-      {{ formatLabel(labels.filterTitle, { column: column.headerName ?? column.field }) }}
-    </div>
+  <div
+    ref="popupRef"
+    class="gp-grid-filter-popup"
+    role="dialog"
+    :aria-label="title"
+    :style="popupStyle"
+  >
+    <div class="gp-grid-filter-header">{{ title }}</div>
 
     <CustomFilterContent
       v-if="customRenderer"

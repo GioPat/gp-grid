@@ -1,6 +1,7 @@
 /* packages/core/src/styles/a11y.css
-   Screen-reader-only content. The live region is the only current consumer
-   (C13); the rule stays `:where`-wrapped so users can restyle or unhide it. */
+   Screen-reader-only content: the live region (C13) and the header sort
+   descriptions. The rule stays `:where`-wrapped so users can restyle or
+   unhide it. */
 
 :where(.gp-grid-visually-hidden) {
   position: absolute;

@@ -20,11 +20,12 @@ import {
   toPhysicalX,
   TouchScrollController,
   PendingScrollLatch,
-  defaultPinIcon,
   isMutableDataSource,
+  resolveGridIcons,
   resolveGridLabels,
 } from "@gp-grid/core";
 import type {
+  ColumnDefinition,
   ColumnFilterModel,
   DataSource,
   GridLabels,
@@ -56,7 +57,7 @@ export function Grid<TData = unknown>(
   props: GridProps<TData>,
 ): React.ReactNode {
   const {
-    columns,
+    columns: columnsProp,
     columnState,
     dataSource: providedDataSource,
     rowData,
@@ -83,7 +84,8 @@ export function Grid<TData = unknown>(
     editRenderer,
     headerRenderer,
     filterRenderer,
-    pinIcon = defaultPinIcon,
+    icons,
+    pinIcon,
     initialWidth,
     initialHeight,
     gridRef,
@@ -111,10 +113,13 @@ export function Grid<TData = unknown>(
     labels,
   } = props;
 
+  // The React definition only narrows what an inline `headerRenderer` receives.
+  const columns = columnsProp as ColumnDefinition[];
   const resolvedLabels = useMemo<GridLabels>(
     () => resolveGridLabels(labels),
     [labels],
   );
+  const resolvedIcons = useMemo(() => resolveGridIcons(icons, pinIcon), [icons, pinIcon]);
 
   const outerContainerRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -273,6 +278,8 @@ export function Grid<TData = unknown>(
   const columnWindow = state.columnWindow;
   const displayedColumnCount = state.layout?.columns.length ?? 0;
   const totalWidth = state.contentWidth;
+  const filterColumn = state.filterPopup?.isOpen === true ? state.filterPopup.column : null;
+  const openFilterColumnId = filterColumn === null ? null : filterColumn.colId ?? filterColumn.field;
 
   // Displayed index per column id, for `aria-colindex`. Keyed on the layout, so
   // scrolling the window never rebuilds it.
@@ -701,7 +708,8 @@ export function Grid<TData = unknown>(
         outerContainerRef={outerContainerRef}
         headerRenderers={headerRenderers}
         globalHeaderRenderer={headerRenderer}
-        pinIcon={pinIcon}
+        icons={resolvedIcons}
+        openFilterColumnId={openFilterColumnId}
       />
 
       <GridBody

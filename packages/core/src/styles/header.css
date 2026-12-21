@@ -140,6 +140,16 @@
   background-color: var(--gp-grid-primary-light);
 }
 
+/* A custom icon handed to a control sits in this wrapper. */
+:where(.gp-grid-header-control-icon) {
+  display: inline-flex;
+}
+
+/* Angular control hosts must not become flex items of the header cell. */
+.gp-grid-header-control {
+  display: contents;
+}
+
 /* Stacked sort arrows */
 .gp-grid-sort-arrows {
   display: flex;
@@ -185,6 +195,10 @@
 }
 
 :where(.gp-grid-filter-icon) {
+  appearance: none;
+  padding: 0;
+  border: none;
+  background: transparent;
   border-radius: 4px;
   cursor: pointer;
   color: var(--gp-grid-text-secondary);

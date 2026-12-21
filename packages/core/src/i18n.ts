@@ -82,8 +82,8 @@ export interface GridRowGroupLabels {
 /**
  * All user-visible grid labels. Strings containing `{token}` placeholders are
  * templates interpolated by {@link formatLabel}; the documented tokens are
- * `{column}`, `{count}`, `{message}`, `{effective}`, `{requested}`, `{id}`
- * and `{limit}`.
+ * `{column}`, `{count}`, `{message}`, `{effective}`, `{requested}`, `{id}`,
+ * `{limit}` and `{priority}`.
  */
 export interface GridLabels {
   /** Filter popup title template. Token: `{column}`. */
@@ -130,6 +130,14 @@ export interface GridLabels {
   pinRightColumn: string;
   /** Unpin action accessible name */
   unpinColumn: string;
+  /** Filter control accessible name */
+  filterColumn: string;
+  /** Filter control accessible name while the column has a filter */
+  filterColumnActive: string;
+  /** Description of a secondary ascending sort column. Token: `{priority}`. */
+  sortPriorityAscending: string;
+  /** Description of a secondary descending sort column. Token: `{priority}`. */
+  sortPriorityDescending: string;
   /**
    * Frozen-prefix limit announcement. Tokens: `{effective}`, `{requested}`.
    * Announced when the effective count or its limit reason changes.
@@ -183,6 +191,10 @@ export const defaultGridLabels: GridLabels = {
   pinLeftColumn: "Pin left",
   pinRightColumn: "Pin right",
   unpinColumn: "Unpin",
+  filterColumn: "Filter",
+  filterColumnActive: "Filter (active)",
+  sortPriorityAscending: "Sorted ascending, priority {priority}",
+  sortPriorityDescending: "Sorted descending, priority {priority}",
   frozenRowsLimited: "{effective} of {requested} rows frozen",
   errorPrefix: "Error: {message}",
   operators: {

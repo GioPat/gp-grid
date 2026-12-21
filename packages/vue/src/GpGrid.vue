@@ -16,13 +16,13 @@ import {
   toPhysicalX,
   TouchScrollController,
   PendingScrollLatch,
-  defaultPinIcon,
   isMutableDataSource,
+  resolveGridIcons,
   resolveGridLabels,
   createDomMeasurementHost,
 } from "@gp-grid/core";
 import type { Component } from "vue";
-import type { AutoFitOptions, RowGrouping, RowGroupingRejection, RowGroupToggledEvent, RowId, RowResizedEvent, ColumnFilterModel, ColumnGroupChild, ColumnGroupLimits, ColumnSchemaError, ColumnLayoutMode, ColumnMovedEvent, ColumnPinnedEvent, ColumnResizedEvent, ColumnStateUpdate, DataSource, CellValueChangedEvent, CellWriteRejectedEvent, WriteCommittedEvent, FreezeRowsOptions, HistoryOptions, FrozenRowsState, GridIcon, GridLabelOverrides, HighlightingOptions, ColumnDefinition as CoreColumnDefinition, RowDragEndEvent, RowLoadingOptions } from "@gp-grid/core";
+import type { AutoFitOptions, RowGrouping, RowGroupingRejection, RowGroupToggledEvent, RowId, RowResizedEvent, ColumnFilterModel, ColumnGroupChild, ColumnGroupLimits, ColumnSchemaError, ColumnLayoutMode, ColumnMovedEvent, ColumnPinnedEvent, ColumnResizedEvent, ColumnStateUpdate, DataSource, CellValueChangedEvent, CellWriteRejectedEvent, WriteCommittedEvent, FreezeRowsOptions, HistoryOptions, FrozenRowsState, GridIcon, GridIcons, GridLabelOverrides, HighlightingOptions, ColumnDefinition as CoreColumnDefinition, RowDragEndEvent, RowLoadingOptions } from "@gp-grid/core";
 import { useGridState } from "./gridState";
 import { useInputHandler } from "./composables/useInputHandler";
 import { useFillHandle } from "./composables/useFillHandle";
@@ -85,7 +85,9 @@ const props = withDefaults(
     headerRenderer?: VueHeaderRenderer;
     /** Replaces the built-in filter popup content for every column. */
     filterRenderer?: VueFilterRenderer;
-    /** SVG used by the default header's pin toggle. */
+    /** SVG icons of the header controls: pin, filter and the two sort arrows. */
+    icons?: Partial<GridIcons>;
+    /** @deprecated Use `icons.pin`. */
     pinIcon?: GridIcon;
     /** Initial viewport width for SSR (pixels). ResizeObserver takes over on client. */
     initialWidth?: number;
@@ -148,7 +150,6 @@ const props = withDefaults(
     editRenderers: () => ({}),
     headerRenderers: () => ({}),
     filterRenderers: () => ({}),
-    pinIcon: () => defaultPinIcon,
   },
 );
 
@@ -188,6 +189,12 @@ const { state, renderToken, contentToken, applyInstructions, reset: resetState }
 // Computed values
 const totalHeaderHeight = computed(() => state.value.headerBands.totalHeight);
 const resolvedLabels = computed(() => resolveGridLabels(props.labels));
+const resolvedIcons = computed(() => resolveGridIcons(props.icons, props.pinIcon));
+const openFilterColumnId = computed(() => {
+  const popup = state.value.filterPopup;
+  const column = popup?.isOpen === true ? popup.column : null;
+  return column === null ? null : column.colId ?? column.field;
+});
 
 // Resolved layout owned by the core. The `columns` prop is schema input only;
 // the wrapper never renders it directly after mount.
@@ -616,7 +623,8 @@ defineExpose({
       :outer-container-ref="outerContainerRef"
       :header-renderers="headerRenderers ?? {}"
       :global-header-renderer="headerRenderer"
-      :pin-icon="pinIcon"
+      :icons="resolvedIcons"
+      :open-filter-column-id="openFilterColumnId"
     />
 
     <GridBody

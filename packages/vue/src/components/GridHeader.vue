@@ -12,7 +12,7 @@ import type {
   ColumnGroupChild,
   ColumnWindowSnapshot,
   GridCore,
-  GridIcon,
+  GridIcons,
   GridLabels,
   HeaderAssociations,
   HeaderBandLayout,
@@ -52,7 +52,9 @@ const props = defineProps<{
   outerContainerRef: HTMLDivElement | null;
   headerRenderers: VueHeaderRendererRegistry;
   globalHeaderRenderer?: VueHeaderRenderer;
-  pinIcon: GridIcon;
+  icons: GridIcons;
+  /** Column whose filter popup is open, or `null`. */
+  openFilterColumnId: string | null;
 }>();
 
 const instance = useId();
@@ -115,7 +117,8 @@ const cellProps = (column: ResolvedColumn) => {
     outerContainerRef: props.outerContainerRef,
     headerRenderers: props.headerRenderers,
     globalHeaderRenderer: props.globalHeaderRenderer,
-    pinIcon: props.pinIcon,
+    icons: props.icons,
+    filterOpen: props.openFilterColumnId === column.columnId,
   };
 };
 

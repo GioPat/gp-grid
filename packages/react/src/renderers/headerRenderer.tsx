@@ -3,11 +3,10 @@
 import React from "react";
 import type {
   GridCore,
-  GridIcon,
+  GridIcons,
   ColumnDefinition,
   ColumnGroupDefinition,
   ColumnGroupHeaderParams,
-  ColumnPin,
   GridLabels,
   HeaderFragment,
   ResolvedColumn,
@@ -17,8 +16,10 @@ import type {
 import type {
   ReactGroupHeaderRenderer,
   ReactHeaderRenderer,
+  ReactHeaderRendererParams,
   ReactHeaderRendererRegistry,
 } from "../types";
+import { createHeaderControls } from "./headerControls";
 
 const needsDistinctValues = (column: ColumnDefinition): boolean => {
   const dataType = column.cellDataType;
@@ -37,195 +38,96 @@ export interface RenderHeaderOptions<TData> {
   sortable: boolean;
   filterable: boolean;
   hasFilter: boolean;
+  /** Whether this column's filter popup is open. */
+  filterOpen: boolean;
   rtl: boolean;
-  /** Resolved labels used by the default header controls. */
+  /** Resolved labels and icons of the header controls. */
   labels: GridLabels;
-  pinIcon: GridIcon;
+  icons: GridIcons;
   coreRef: React.RefObject<GridCore<TData> | null>;
   containerRef: React.RefObject<HTMLDivElement | null>;
   headerRenderers: ReactHeaderRendererRegistry;
   globalHeaderRenderer?: ReactHeaderRenderer;
 }
 
-/** Requested pin of the header's column; `null` while unpinned. */
-const pinOf = (column: ColumnDefinition): ColumnPin | null => column.pinned ?? null;
-
-/** Return the next physical pin position in the default control's cycle. */
-const nextPin = (pinned: ColumnPin | null, rtl: boolean): ColumnPin | null => {
-  const left: ColumnPin = rtl ? "end" : "start";
-  const right: ColumnPin = rtl ? "start" : "end";
-  if (pinned === null) return left;
-  if (pinned === left) return right;
-  return null;
+const openFilterPopup = <TData,>(options: RenderHeaderOptions<TData>): void => {
+  const { column, colIndex, coreRef, containerRef } = options;
+  const headerCell = containerRef.current?.querySelector<HTMLElement>(
+    `[data-col-index="${colIndex}"]`,
+  );
+  if (headerCell === null || headerCell === undefined) return;
+  const { top, left, width, height } = headerCell.getBoundingClientRect();
+  coreRef.current?.sortFilter.openFilterPopup(
+    colIndex,
+    { top, left, width, height },
+    needsDistinctValues(column),
+  );
 };
 
-/** Describe the action performed by the next click. */
-const nextPinLabel = (
-  pinned: ColumnPin | null,
-  rtl: boolean,
-  labels: GridLabels,
-): string => {
-  const left: ColumnPin = rtl ? "end" : "start";
-  if (pinned === null) return labels.pinLeftColumn;
-  if (pinned === left) return labels.pinRightColumn;
-  return labels.unpinColumn;
+const headerParams = <TData,>(options: RenderHeaderOptions<TData>): ReactHeaderRendererParams => {
+  const { column, sortable, filterable, coreRef } = options;
+  const columnId = column.colId ?? column.field;
+  const params: HeaderRendererParams = {
+    column,
+    columnId,
+    colIndex: options.colIndex,
+    sortDirection: options.sortDirection,
+    sortIndex: options.sortIndex,
+    sortable,
+    filterable,
+    hasFilter: options.hasFilter,
+    pinned: column.pinned ?? null,
+    onSort: (direction, addToExisting) => {
+      if (sortable) void coreRef.current?.sortFilter.setSort(columnId, direction, addToExisting);
+    },
+    onPinChange: (pinned) => {
+      coreRef.current?.columns.setPinned(columnId, pinned);
+    },
+    onFilterClick: () => {
+      if (filterable) openFilterPopup(options);
+    },
+  };
+  return { ...params, controls: createHeaderControls(params, options) };
 };
 
-/**
- * Render header content based on column configuration and renderer registries
- */
+const resolveRenderer = (
+  column: ColumnDefinition,
+  headerRenderers: ReactHeaderRendererRegistry,
+  globalHeaderRenderer: ReactHeaderRenderer | undefined,
+): ReactHeaderRenderer | undefined => {
+  const { headerRenderer } = column;
+  if (typeof headerRenderer === "function") {
+    return (params) => headerRenderer(params) as React.ReactNode;
+  }
+  const registered = headerRenderer === undefined
+    ? undefined
+    : (headerRenderers[headerRenderer] as ReactHeaderRenderer | undefined);
+  return registered ?? globalHeaderRenderer;
+};
+
+const renderDefaultHeader = (params: ReactHeaderRendererParams): React.ReactNode => {
+  const { controls } = params;
+  return (
+    <>
+      {controls.pin()}
+      {controls.label()}
+      {(params.sortable || params.filterable) && (
+        <span className="gp-grid-header-icons">
+          {controls.sort()}
+          {controls.filter()}
+        </span>
+      )}
+    </>
+  );
+};
+
+/** Header content: the column's renderer, the global one, or the default built from the controls. */
 export function renderHeader<TData>(
   options: RenderHeaderOptions<TData>,
 ): React.ReactNode {
-  const {
-    column,
-    colIndex,
-    sortDirection,
-    sortIndex,
-    sortable,
-    filterable,
-    hasFilter,
-    rtl,
-    labels,
-    pinIcon,
-    coreRef,
-    containerRef,
-    headerRenderers,
-    globalHeaderRenderer,
-  } = options;
-
-  const core = coreRef.current;
-  const params: HeaderRendererParams = {
-    column,
-    columnId: column.colId ?? column.field,
-    colIndex,
-    sortDirection,
-    sortIndex,
-    sortable,
-    filterable,
-    hasFilter,
-    pinned: pinOf(column),
-    onSort: (direction, addToExisting) => {
-      if (core && sortable) {
-        void core.sortFilter.setSort(column.colId ?? column.field, direction, addToExisting);
-      }
-    },
-    onPinChange: (pinned) => {
-      core?.columns.setPinned(column.colId ?? column.field, pinned);
-    },
-    onFilterClick: () => {
-      if (core && filterable) {
-        const headerCell = containerRef.current?.querySelector(
-          `[data-col-index="${colIndex}"]`,
-        ) as HTMLElement | null;
-        if (headerCell) {
-          const rect = headerCell.getBoundingClientRect();
-          core.sortFilter.openFilterPopup(
-            colIndex,
-            {
-              top: rect.top,
-              left: rect.left,
-              width: rect.width,
-              height: rect.height,
-            },
-            needsDistinctValues(column),
-          );
-        }
-      }
-    },
-  };
-
-  // Check for column-specific renderer
-  if (column.headerRenderer) {
-    if (typeof column.headerRenderer === "function") {
-      return column.headerRenderer(params) as React.ReactNode;
-    }
-    const renderer = headerRenderers[column.headerRenderer] as ReactHeaderRenderer | undefined;
-    if (renderer) {
-      return renderer(params);
-    }
-  }
-
-  // Fall back to global renderer
-  if (globalHeaderRenderer) {
-    return globalHeaderRenderer(params);
-  }
-
-  // Default header controls
-  const pinLabel = nextPinLabel(params.pinned, rtl, labels);
-  return (
-    <>
-      <button
-        type="button"
-        className={`gp-grid-pin-button${params.pinned !== null ? " active" : ""}`}
-        aria-label={pinLabel}
-        aria-pressed={params.pinned !== null}
-        title={pinLabel}
-        onPointerDown={(e) => {
-          e.stopPropagation();
-          e.preventDefault();
-        }}
-        onClick={(e) => {
-          e.stopPropagation();
-          params.onPinChange(nextPin(params.pinned, rtl));
-        }}
-      >
-        <svg aria-hidden="true" width="16" height="16" viewBox={pinIcon.viewBox ?? "0 0 24 24"}>
-          <path d={pinIcon.path} fill="currentColor" />
-        </svg>
-      </button>
-      <span className="gp-grid-header-text">
-        {column.headerName ?? column.field}
-      </span>
-      <span className="gp-grid-header-icons">
-        {/* Stacked sort arrows - always show when sortable */}
-        {sortable && (
-          <span className="gp-grid-sort-arrows">
-            <span className="gp-grid-sort-arrows-stack">
-              <svg aria-hidden="true"
-                className={`gp-grid-sort-arrow-up${sortDirection === "asc" ? " active" : ""}`}
-                width="8"
-                height="6"
-                viewBox="0 0 8 6"
-              >
-                <path d="M4 0L8 6H0L4 0Z" fill="currentColor" />
-              </svg>
-              <svg aria-hidden="true"
-                className={`gp-grid-sort-arrow-down${sortDirection === "desc" ? " active" : ""}`}
-                width="8"
-                height="6"
-                viewBox="0 0 8 6"
-              >
-                <path d="M4 6L0 0H8L4 6Z" fill="currentColor" />
-              </svg>
-            </span>
-            {sortIndex !== undefined && sortIndex > 0 && (
-              <span className="gp-grid-sort-index">{sortIndex}</span>
-            )}
-          </span>
-        )}
-        {/* Filter icon - MUI FilterList style */}
-        {filterable && (
-          <span
-            className={`gp-grid-filter-icon${hasFilter ? " active" : ""}`}
-            onPointerDown={(e) => {
-              e.stopPropagation();
-              e.preventDefault();
-              params.onFilterClick();
-            }}
-            onClick={(e) => {
-              // Prevent click from triggering header sort
-              e.stopPropagation();
-            }}
-          >
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M4 4h16l-6 8v5l-4 2v-7L4 4z" />
-            </svg>
-          </span>
-        )}
-      </span>
-    </>
-  );
+  const params = headerParams(options);
+  const renderer = resolveRenderer(options.column, options.headerRenderers, options.globalHeaderRenderer);
+  return renderer === undefined ? renderDefaultHeader(params) : renderer(params);
 }
 
 export interface RenderGroupHeaderOptions {
