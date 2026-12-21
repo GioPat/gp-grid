@@ -47,6 +47,7 @@ import type {
   GridColumnSchemaErrorLabels,
   GridHeaderApi,
   GridIcon,
+  GridIcons,
   GridInstruction,
   GridLabelOverrides,
   GridRowGroupLabels,
@@ -98,10 +99,12 @@ import type {
 import type {
   FreezeRowsOptions as ReactFreezeRowsOptions,
   FrozenRowsState as ReactFrozenRowsState,
+  ColumnDefinition as ReactColumnDefinition,
   GridProps,
   GridRef,
   ReactGroupHeaderRenderer,
   ReactGroupLabelRenderer,
+  ReactHeaderRenderer,
 } from "@gp-grid/react";
 import { createRowGrouping as createReactRowGrouping } from "@gp-grid/react";
 import { createRowGrouping as createVueRowGrouping, renderGroupLabel } from "@gp-grid/vue";
@@ -111,8 +114,14 @@ import type {
   UseGpGridResult,
   VueGroupHeaderRenderer,
   VueGroupLabelRenderer,
+  VueHeaderRenderer,
+  VueHeaderRendererParams,
 } from "@gp-grid/vue";
 import {
+  GridHeaderFilterComponent,
+  GridHeaderLabelComponent,
+  GridHeaderPinComponent,
+  GridHeaderSortComponent,
   GroupLabelComponent,
   GroupToggleComponent,
   createRowGrouping as createAngularRowGrouping,
@@ -154,6 +163,7 @@ const groupLimits: ColumnGroupLimits = { maxDepth: 64, maxNodes: 100_000, maxFra
 const autoFit: AutoFitOptions = { maxColumnWidth: 600, minRowHeight: 32, maxRowHeight: 320 };
 const schemaErrorLabels: Partial<GridColumnSchemaErrorLabels> = { missingLeaf: 'Column "{id}" is missing' };
 const pinIcon: GridIcon = defaultPinIcon;
+const icons: Partial<GridIcons> = { filter: pinIcon, sortAscending: pinIcon };
 const rectangle: CellBounds | undefined = undefined;
 const rows: Row[] = [{ id: 1, name: "Ada" }];
 // Positional prefix: displayed rows `[0, count)` stay below the header.
@@ -405,6 +415,18 @@ const reactRef: GridRef<Row> = { core };
 const reactFreezeRows: ReactFreezeRowsOptions = { count: 3 };
 const onReactFrozenRowsChanged = (state: ReactFrozenRowsState): void => void state.limit;
 const reactGroupRenderer: ReactGroupHeaderRenderer = (params) => params.groupId;
+const reactHeader: ReactHeaderRenderer = ({ controls, hasFilter }) => [
+  controls.filter({ icon: String(hasFilter) }),
+  controls.label(),
+  controls.sort(),
+  controls.pin(),
+];
+const reactInlineHeader: ReactColumnDefinition = {
+  field: "name",
+  cellDataType: "text",
+  width: 100,
+  headerRenderer: ({ controls }) => controls.label(),
+};
 const reactGroupLabel: ReactGroupLabelRenderer = (params) => params.label;
 const reactProps: GridProps<Row> = {
   columns,
@@ -422,6 +444,8 @@ const reactProps: GridProps<Row> = {
   onRowResized: (event) => void event.rowId,
   onColumnSchemaRejected: (error) => void error.code,
   headerRenderers: { person: reactGroupRenderer },
+  headerRenderer: reactHeader,
+  icons,
   columnState,
   rowData: rows,
   rowHeight: 32,
@@ -437,6 +461,8 @@ const reactProps: GridProps<Row> = {
   pinIcon,
 };
 const vueGroupRenderer: VueGroupHeaderRenderer = (params: ColumnGroupHeaderParams) => params.groupId;
+const vueHeader: VueHeaderRenderer = ({ controls }: VueHeaderRendererParams) =>
+  controls.filter({ icon: controls.label() }) ?? controls.sort();
 const vueGroupLabel: VueGroupLabelRenderer = (params: GroupLabelRendererParams) => params.label;
 const vueLabelNode = (params: GroupLabelRendererParams) => renderGroupLabel(params, vueGroupLabel);
 const vueGrouping = createVueRowGrouping({ dimensions: [{ field: "name" }] });
@@ -466,6 +492,8 @@ const vueProps: GpGridProps<Row> = {
   onRowResized: (event) => void event.rowId,
   onColumnSchemaRejected: (error) => void error.code,
   headerRenderers: { person: vueGroupRenderer },
+  headerRenderer: vueHeader,
+  icons,
   columnState,
   rowData: rows,
   rowHeight: 32,
@@ -647,6 +675,8 @@ void firstFragment;
 void seededBands;
 void headerIds;
 void reactGroupRenderer;
+void reactInlineHeader;
+void [GridHeaderFilterComponent, GridHeaderLabelComponent, GridHeaderPinComponent, GridHeaderSortComponent];
 void vueGroupRenderer;
 unsubscribe();
 core.destroy();

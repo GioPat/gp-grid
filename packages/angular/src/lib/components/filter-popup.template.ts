@@ -2,6 +2,8 @@ export const FILTER_POPUP_TEMPLATE = `
 <div
   #popupEl
   class="gp-grid-filter-popup"
+  role="dialog"
+  [attr.aria-label]="filterTitle()"
   [style.position]="'fixed'"
   [style.zIndex]="10000"
   [style.top.px]="popupTop()"

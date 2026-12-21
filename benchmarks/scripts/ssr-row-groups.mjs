@@ -254,7 +254,9 @@ export const expectAngularRowGroupShell = (html, label) => {
   expectEqual(kinds, COLLAPSED.map((row) => row.kind).join(","), `${label} row kinds`);
   const levels = [...html.matchAll(/aria-level="(\d+)"/g)].map((match) => match[1]).join(",");
   expectEqual(levels, COLLAPSED.map(() => "1").join(","), `${label} aria-level`);
-  const collapsed = [...html.matchAll(/aria-expanded="false"/g)].length;
+  // The header filter buttons carry `aria-expanded` too.
+  const collapsed = [...html.matchAll(/<[^>]*aria-expanded="false"[^>]*>/g)]
+    .filter(([tag]) => tag.includes("gp-grid-filter-icon") === false).length;
   expectEqual(collapsed, COLLAPSED.length - 1, `${label} collapsed group rows`);
   return `${label}: first load arrived, role="treegrid" with rows ${kinds}`;
 };

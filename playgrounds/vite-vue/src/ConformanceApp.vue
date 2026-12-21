@@ -97,6 +97,7 @@ import { createEnginePivotFixture } from "./conformance-pivot";
 import { createWritesFixture, WRITES_COLUMNS, WRITES_HEADER_HEIGHT, WRITES_HISTORY, WRITES_ROW_HEIGHT } from "./conformance-writes";
 import { usePivotSchema } from "./use-pivot-schema";
 import SearchFilter from "./renderers/SearchFilter.vue";
+import ConformanceHeader from "./renderers/ConformanceHeader.vue";
 
 interface ConformanceRow {
   id: number;
@@ -274,6 +275,7 @@ const editEvents = ref(0);
 const writeRejected = ref(0);
 const columnState = ref<ColumnStateUpdate[] | undefined>(undefined);
 const columnLayout = ref<ColumnLayoutMode>("fit");
+const customHeaders = ref(false);
 const hostWidth = ref(600);
 const hostHeight = ref(FROZEN_HOST_HEIGHT);
 const freezeOverride = ref<FreezeRowsOptions | undefined | null>(null);
@@ -798,6 +800,7 @@ if (typeof window !== "undefined") {
         <button data-testid="resize-host" @click="resizeHost">Resize host</button>
         <button data-testid="toggle-host-height" @click="toggleHostHeight">Toggle host height</button>
         <button data-testid="toggle-column-layout" @click="toggleColumnLayout">Toggle layout</button>
+        <button data-testid="toggle-custom-headers" @click="customHeaders = !customHeaders">Custom headers</button>
       </section>
       <section class="cf-group">
         <h2>Data</h2>
@@ -956,6 +959,7 @@ if (typeof window !== "undefined") {
         :on-frozen-rows-changed="frozen.recordFreezeEvent"
         :cell-renderers="rowGroupRenderers"
         :filter-renderers="{ searchOnly: { content: SearchFilter, clear: 'default' } }"
+        :header-renderer="customHeaders ? ConformanceHeader : undefined"
         :row-grouping="rowGroupsActive ? rowGroupsArm.grouping : undefined"
         :group-label-column="activeLabelColumn()"
         :group-label-renderer="rowGroupsMode === 'external' ? renderExternalLabel : undefined"

@@ -5,7 +5,9 @@ import {
   output,
   computed,
   inject,
+  forwardRef,
   ElementRef,
+  Injector,
   TemplateRef,
   ViewChild,
 } from "@angular/core";
@@ -20,28 +22,34 @@ import type {
   ColumnPin,
   GridCore,
   GridLabels,
-  GridIcon,
+  GridIcons,
   HeaderAssociations,
   HeaderBandLayout,
   HeaderBox,
   HeaderFragment,
   HeaderRendererParams,
+  HeaderSortA11y,
   ResizeTarget,
   SortDirection,
 } from '@gp-grid/core';
 import {
+  defaultGridIcons,
   defaultGridLabels,
-  defaultPinIcon,
   fragmentHeaderBox,
   fragmentHeaderId,
+  headerSortDescriptionId,
+  joinIdRefs,
   leafHeaderBox,
   leafHeaderId,
   resolveHeaderAssociations,
+  resolveHeaderSortA11y,
 } from '@gp-grid/core';
 import { ResizeHandleComponent } from './resize-handle.component';
 import type { ResizeHandlePointerDownEvent } from './resize-handle.component';
 import { GRID_HEADER_TEMPLATE } from './grid-header.template';
 import { GridHeaderInstanceIds } from './header-instance-ids';
+import { GRID_HEADER_CONTEXT, GRID_HEADER_CONTROLS } from './grid-header-controls';
+import type { GridHeaderContext } from './grid-header-controls';
 import {
   NO_HEADER_FRAGMENTS,
   groupHeaderParams,
@@ -69,7 +77,7 @@ export interface HeaderPointerDownEvent {
   event: PointerEvent;
 }
 
-export interface FilterPointerDownEvent {
+export interface HeaderFilterOpenEvent {
   colIndex: number;
   anchorEl: HTMLElement;
 }
@@ -83,11 +91,12 @@ export interface ResizePointerDownEvent {
 @Component({
   selector: 'gp-grid-header',
   standalone: true,
-  imports: [NgTemplateOutlet, ResizeHandleComponent],
+  imports: [NgTemplateOutlet, ResizeHandleComponent, ...GRID_HEADER_CONTROLS],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: GRID_HEADER_CONTEXT, useExisting: forwardRef(() => GridHeaderComponent) }],
   template: GRID_HEADER_TEMPLATE,
 })
-export class GridHeaderComponent {
+export class GridHeaderComponent implements GridHeaderContext {
   headerBands = input.required<HeaderBandLayout>();
   contentWidth = input.required<number>();
   totalWidth = input.required<number>();
@@ -102,17 +111,17 @@ export class GridHeaderComponent {
   labels = input<GridLabels>(defaultGridLabels);
   headerRenderers = input<HeaderRendererRegistry>({});
   globalHeaderRenderer = input<HeaderRendererTemplate | null>(null);
-  pinIcon = input<GridIcon>(defaultPinIcon);
+  icons = input<GridIcons>(defaultGridIcons);
+  openFilterColumnId = input<string | null>(null);
   /** Resolves a fragment's group definition; `null` before the core exists. */
   core = input<GridCore<unknown> | null>(null);
 
   headerPointerDown = output<HeaderPointerDownEvent>();
-  filterPointerDown = output<FilterPointerDownEvent>();
   resizePointerDown = output<ResizePointerDownEvent>();
   resizeDoubleClick = output<ResizeTarget>();
   headerSort = output<HeaderSortEvent>();
   headerPin = output<{ columnId: string; pinned: ColumnPin | null }>();
-  headerFilterOpen = output<{ colIndex: number; anchorEl: HTMLElement }>();
+  headerFilterOpen = output<HeaderFilterOpenEvent>();
 
   protected innerWidth = computed(() =>
     Math.max(this.contentWidth(), this.totalWidth())
@@ -139,6 +148,11 @@ export class GridHeaderComponent {
   }
 
   private readonly instance = inject(GridHeaderInstanceIds).next();
+
+  private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
+
+  /** Lets the control components of a custom template reach this header. */
+  protected readonly injector = inject(Injector);
 
   protected totalHeight = computed(() => this.headerBands().totalHeight);
 
@@ -193,29 +207,16 @@ export class GridHeaderComponent {
     return groupHeaderParams(fragment, group, this.columnWindow()?.layout.columns ?? []);
   }
 
-  protected onPinPointerDown(event: PointerEvent): void {
-    event.stopPropagation();
-    event.preventDefault();
+  protected sortState(headerData: HeaderData | undefined): HeaderSortA11y {
+    return resolveHeaderSortA11y(headerData, this.labels());
   }
 
-  protected onPinClick(event: MouseEvent, columnId: string, pinned: ColumnPin | null): void {
-    event.stopPropagation();
-    this.headerPin.emit({ columnId, pinned: this.nextPin(pinned) });
+  protected sortDescriptionIdOf(columnId: string, sortA11y: HeaderSortA11y): string | null {
+    return sortA11y.description === undefined ? null : headerSortDescriptionId(this.leafId(columnId));
   }
 
-  protected nextPinLabel(pinned: ColumnPin | null): string {
-    const left: ColumnPin = this.rtl() ? 'end' : 'start';
-    if (pinned === null) return this.labels().pinLeftColumn;
-    if (pinned === left) return this.labels().pinRightColumn;
-    return this.labels().unpinColumn;
-  }
-
-  private nextPin(pinned: ColumnPin | null): ColumnPin | null {
-    const left: ColumnPin = this.rtl() ? 'end' : 'start';
-    const right: ColumnPin = this.rtl() ? 'start' : 'end';
-    if (pinned === null) return left;
-    if (pinned === left) return right;
-    return null;
+  protected describedBy(...ids: Array<string | null | undefined>): string | null {
+    return joinIdRefs(...ids) ?? null;
   }
 
   protected onHeaderPointerDown(
@@ -227,12 +228,12 @@ export class GridHeaderComponent {
     this.headerPointerDown.emit({ colIndex, colWidth, colHeight, event });
   }
 
-  protected onFilterPointerDown(event: PointerEvent, colIndex: number): void {
-    event.stopPropagation();
-    const cell = (event.currentTarget as HTMLElement).closest('.gp-grid-header-cell') as HTMLElement | null;
-    if (cell) {
-      this.filterPointerDown.emit({ colIndex, anchorEl: cell });
-    }
+  /** The popup anchors to the header cell, wherever the control sits inside it. */
+  private openFilter(colIndex: number): void {
+    const anchorEl = this.host.nativeElement.querySelector<HTMLElement>(
+      `.gp-grid-header-cell[data-col-index="${colIndex}"]`,
+    );
+    if (anchorEl) this.headerFilterOpen.emit({ colIndex, anchorEl });
   }
 
   protected onResizePointerDown(evt: ResizeHandlePointerDownEvent): void {
@@ -276,8 +277,7 @@ export class GridHeaderComponent {
       },
       onPinChange: (pinned) => this.headerPin.emit({ columnId: column.colId ?? column.field, pinned }),
       onFilterClick: () => {
-        // The anchor is looked up via data-col-index — same pattern as the default filter icon.
-        // No-op here; consumers using a custom header template should use the exposed callback.
+        if (filterable) this.openFilter(colIndex);
       },
     };
   }
