@@ -1,7 +1,7 @@
 import { Component, signal, computed, effect, PLATFORM_ID, ViewChild, AfterViewInit, ChangeDetectorRef, inject, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { isPlatformBrowser } from '@angular/common';
-import { GpGridComponent, provideGridData, injectGridData, createRowGrouping, PIVOT_LABEL_COLUMN_ID } from '@gp-grid/angular';
+import { GpGridComponent, GridHeaderFilterComponent, GridHeaderSortComponent, provideGridData, injectGridData, createRowGrouping, PIVOT_LABEL_COLUMN_ID } from '@gp-grid/angular';
 import type {
   AngularColumnDefinition,
   AngularColumnGroupChild,
@@ -130,7 +130,7 @@ const ROWS = generateRows(1_500_000);
 
 @Component({
   selector: 'app-root',
-  imports: [GpGridComponent, FormsModule, SearchFilterComponent],
+  imports: [GpGridComponent, GridHeaderFilterComponent, GridHeaderSortComponent, FormsModule, SearchFilterComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
   providers: [
