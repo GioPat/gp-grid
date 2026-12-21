@@ -1,9 +1,10 @@
 // packages/react/src/components/GridHeaderCell.tsx
 
 import React from "react";
+import { headerSortDescriptionId, joinIdRefs, resolveHeaderSortA11y } from "@gp-grid/core";
 import type {
   GridCore,
-  GridIcon,
+  GridIcons,
   GridLabels,
   HeaderBox,
   HeaderData,
@@ -46,7 +47,9 @@ export interface GridHeaderCellProps<TData = unknown> {
   outerContainerRef: React.RefObject<HTMLDivElement | null>;
   headerRenderers: ReactHeaderRendererRegistry;
   globalHeaderRenderer?: ReactHeaderRenderer;
-  pinIcon: GridIcon;
+  icons: GridIcons;
+  /** Whether this column's filter popup is open. */
+  filterOpen: boolean;
 }
 
 /** One leaf header cell: region-local `insetInlineStart`, renderer and resize handle. */
@@ -69,7 +72,8 @@ export const GridHeaderCell = <TData = unknown>(
     outerContainerRef,
     headerRenderers,
     globalHeaderRenderer,
-    pinIcon,
+    icons,
+    filterOpen,
   } = props;
 
   const { column: definition, layoutIndex, width, regionOffset } = column;
@@ -77,6 +81,10 @@ export const GridHeaderCell = <TData = unknown>(
   const className = definition.wrapHeaderText === true
     ? "gp-grid-header-cell gp-grid-header-cell--wrap"
     : "gp-grid-header-cell";
+  const sortA11y = resolveHeaderSortA11y(headerInfo, labels);
+  const sortDescriptionId = sortA11y.description === undefined
+    ? undefined
+    : headerSortDescriptionId(id);
 
   return (
     <div
@@ -86,7 +94,8 @@ export const GridHeaderCell = <TData = unknown>(
       aria-colindex={displayedIndex + 1}
       aria-rowindex={bands?.rowIndex}
       aria-rowspan={bands?.rowSpan}
-      aria-describedby={bands?.describedBy}
+      aria-describedby={joinIdRefs(bands?.describedBy, sortDescriptionId)}
+      aria-sort={sortA11y.ariaSort}
       data-col-index={layoutIndex}
       data-cell-region={column.region}
       style={{
@@ -105,14 +114,20 @@ export const GridHeaderCell = <TData = unknown>(
         sortable: definition.sortable !== false && sortingEnabled,
         filterable: definition.filterable !== false,
         hasFilter: headerInfo?.hasFilter ?? false,
+        filterOpen,
         rtl,
         labels,
         coreRef,
         containerRef: outerContainerRef,
         headerRenderers,
         globalHeaderRenderer,
-        pinIcon,
+        icons,
       })}
+      {sortDescriptionId !== undefined && (
+        <span id={sortDescriptionId} className="gp-grid-visually-hidden" aria-hidden="true">
+          {sortA11y.description}
+        </span>
+      )}
       {definition.resizable !== false && (
         <ResizeHandle
           axis="column"

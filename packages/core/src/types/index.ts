@@ -205,6 +205,8 @@ export type {
   GroupLabelRendererParams,
   EditRendererParams,
   HeaderRendererParams,
+  HeaderControlOptions,
+  HeaderControls,
   FilterRendererParams,
   FilterClearParams,
   FilterRendererDefinition,

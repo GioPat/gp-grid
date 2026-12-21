@@ -21,8 +21,8 @@ export type { GridViewportApi, ScrollMotionHandle } from "./grid-core-viewport";
 /** Input handler (wired by the framework wrappers) */
 export { InputHandler } from "./input-handler";
 export { TransactionManager } from "./managers";
-export { defaultPinIcon } from "./icons";
-export type { GridIcon } from "./icons";
+export { DEFAULT_ICON_VIEW_BOX, defaultGridIcons, defaultPinIcon, resolveGridIcons } from "./icons";
+export type { GridIcon, GridIcons } from "./icons";
 
 /** Data sources */
 export {
@@ -288,6 +288,8 @@ export type {
   GroupLabelRendererParams,
   EditRendererParams,
   HeaderRendererParams,
+  HeaderControlOptions,
+  HeaderControls,
   FilterRendererParams,
   FilterClearParams,
   FilterRendererDefinition,
@@ -420,6 +422,17 @@ export type {
   HeaderAssociations,
   HeaderBox,
 } from "./header-layout";
+
+/** Header control cycle, names and `columnheader` sort state shared by the wrappers. */
+export {
+  headerFilterLabel,
+  headerSortDescriptionId,
+  joinIdRefs,
+  nextHeaderPin,
+  nextHeaderPinLabel,
+  resolveHeaderSortA11y,
+} from "./header-controls";
+export type { HeaderSortA11y, HeaderSortState } from "./header-controls";
 
 /** Group definitions by id before a core exists (PRD 007 D9). */
 export { createColumnGroupLookup } from "./column-groups/group-lookup";

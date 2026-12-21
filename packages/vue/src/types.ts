@@ -27,6 +27,8 @@ import type {
   FrozenRowsState,
   GridLabelOverrides,
   GridIcon,
+  GridIcons,
+  HeaderControls,
   GroupLabelRendererParams,
   HeaderRendererParams,
   HighlightingOptions,
@@ -66,12 +68,17 @@ export type VueEditRenderer<TData = unknown> =
   | ((params: EditRendererParams<TData>) => VNode | null)
   | Component;
 
+/** Header renderer params plus the built-in controls, to place anywhere in a custom header. */
+export interface VueHeaderRendererParams extends HeaderRendererParams {
+  controls: HeaderControls<VNode | null>;
+}
+
 /**
  * Vue header renderer - either a render function returning a VNode/string,
- * or a Vue component that accepts HeaderRendererParams as props.
+ * or a Vue component that accepts VueHeaderRendererParams as props.
  */
 export type VueHeaderRenderer =
-  | ((params: HeaderRendererParams) => VNode | string | null)
+  | ((params: VueHeaderRendererParams) => VNode | string | null)
   | Component;
 
 /** Content of a column's filter popup: a render function or a component taking FilterRendererParams. */
@@ -188,7 +195,9 @@ export interface GpGridProps<TData = unknown> {
   headerRenderer?: VueHeaderRenderer;
   /** Replaces the built-in filter popup content for every column. */
   filterRenderer?: VueFilterRenderer;
-  /** SVG used by the default header's pin toggle. */
+  /** SVG icons of the header controls: pin, filter and the two sort arrows. */
+  icons?: Partial<GridIcons>;
+  /** @deprecated Use `icons.pin`. */
   pinIcon?: GridIcon;
   /** Initial viewport width for SSR (pixels). ResizeObserver takes over on client. */
   initialWidth?: number;

@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import type { GridCore, GridIcon, GridLabels, HeaderData, ResizeTarget, ResolvedColumn } from "@gp-grid/core";
+import { computed } from "vue";
+import { headerSortDescriptionId, joinIdRefs, resolveHeaderSortA11y } from "@gp-grid/core";
+import type { GridCore, GridIcons, GridLabels, HeaderData, ResizeTarget, ResolvedColumn } from "@gp-grid/core";
 import { renderHeader } from "../renderers/headerRenderer";
 import type { Row, VueHeaderRenderer, VueHeaderRendererRegistry } from "../types";
 import ResizeHandle from "./ResizeHandle.vue";
@@ -32,10 +34,17 @@ const props = defineProps<{
   outerContainerRef: HTMLDivElement | null;
   headerRenderers: VueHeaderRendererRegistry;
   globalHeaderRenderer?: VueHeaderRenderer;
-  pinIcon: GridIcon;
+  icons: GridIcons;
+  /** Whether this column's filter popup is open. */
+  filterOpen: boolean;
 }>();
 
 const headerInfo = (): HeaderData | undefined => props.headers.get(props.column.columnId);
+
+const sortA11y = computed(() => resolveHeaderSortA11y(headerInfo(), props.labels));
+const sortDescriptionId = computed(() =>
+  sortA11y.value.description === undefined ? undefined : headerSortDescriptionId(props.id),
+);
 
 const headerContent = () =>
   renderHeader({
@@ -46,13 +55,14 @@ const headerContent = () =>
     sortable: props.column.column.sortable !== false && props.sortingEnabled,
     filterable: props.column.column.filterable !== false,
     hasFilter: headerInfo()?.hasFilter ?? false,
+    filterOpen: props.filterOpen,
     rtl: props.rtl,
     labels: props.labels,
     core: props.coreRef,
     container: props.outerContainerRef,
     headerRenderers: props.headerRenderers,
     globalHeaderRenderer: props.globalHeaderRenderer,
-    pinIcon: props.pinIcon,
+    icons: props.icons,
   });
 </script>
 
@@ -64,7 +74,8 @@ const headerContent = () =>
     :aria-colindex="props.displayedIndex + 1"
     :aria-rowindex="props.bandRowIndex"
     :aria-rowspan="props.bandRowSpan"
-    :aria-describedby="props.describedBy"
+    :aria-describedby="joinIdRefs(props.describedBy, sortDescriptionId)"
+    :aria-sort="sortA11y.ariaSort"
     :data-col-index="props.column.layoutIndex"
     :data-cell-region="props.column.region"
     :style="{
@@ -76,6 +87,12 @@ const headerContent = () =>
     @pointerdown="(e) => props.onHeaderMouseDown(props.column.layoutIndex, props.column.width, props.height, e)"
   >
     <component :is="headerContent()" />
+    <span
+      v-if="sortDescriptionId !== undefined"
+      :id="sortDescriptionId"
+      class="gp-grid-visually-hidden"
+      aria-hidden="true"
+    >{{ sortA11y.description }}</span>
     <ResizeHandle
       v-if="props.column.column.resizable !== false"
       axis="column"

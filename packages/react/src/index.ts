@@ -9,9 +9,11 @@ export type { RowGroupCellContext, RowGroupCellOptions } from "./hooks/useRowGro
 export type {
   GridRef,
   GridProps,
+  ColumnDefinition,
   ReactCellRenderer,
   ReactEditRenderer,
   ReactHeaderRenderer,
+  ReactHeaderRendererParams,
   ReactFilterRenderer,
   ReactFilterContentRenderer,
   ReactFilterClearRenderer,
@@ -38,7 +40,6 @@ export type {
   ColumnFilterInput,
 
   // Column definition
-  ColumnDefinition,
   ColumnState,
   ColumnStateUpdate,
   ColumnStateSnapshot,
@@ -152,6 +153,8 @@ export type {
   CellRendererParams,
   EditRendererParams,
   HeaderRendererParams,
+  HeaderControlOptions,
+  HeaderControls,
   FilterRendererParams,
   FilterClearParams,
   FilterRendererDefinition,
@@ -161,6 +164,7 @@ export type {
   GridLabelOverrides,
   GridFilterOperatorLabels,
   GridIcon,
+  GridIcons,
 
   // Live region
   GridAnnouncement,

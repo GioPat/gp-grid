@@ -13,7 +13,7 @@ import type {
   ColumnGroupChild,
   ColumnWindowSnapshot,
   GridCore,
-  GridIcon,
+  GridIcons,
   GridLabels,
   HeaderBandLayout,
   HeaderData,
@@ -49,7 +49,9 @@ export interface GridHeaderProps<TData = unknown> {
   outerContainerRef: React.RefObject<HTMLDivElement | null>;
   headerRenderers: ReactHeaderRendererRegistry;
   globalHeaderRenderer?: ReactHeaderRenderer;
-  pinIcon: GridIcon;
+  icons: GridIcons;
+  /** Column whose filter popup is open, or `null`. */
+  openFilterColumnId: string | null;
 }
 
 /**
@@ -80,7 +82,8 @@ export const GridHeader = <TData = unknown>(
     outerContainerRef,
     headerRenderers,
     globalHeaderRenderer,
-    pinIcon,
+    icons,
+    openFilterColumnId,
   } = props;
 
   const instance = useId();
@@ -121,7 +124,8 @@ export const GridHeader = <TData = unknown>(
       outerContainerRef={outerContainerRef}
       headerRenderers={headerRenderers}
       globalHeaderRenderer={globalHeaderRenderer}
-      pinIcon={pinIcon}
+      icons={icons}
+      filterOpen={openFilterColumnId === column.columnId}
     />
   );
 

@@ -8,6 +8,7 @@ A high-performance virtualized data grid for React, Vue and Angular, on a framew
 - [Filtering](./features/filtering.md) - Type-aware filtering with popup UI
 - [Column layout and geometry](./features/column-layout.md) - Width modes, overrides, geometry queries and coordinate spaces
 - [Column pinning](./features/column-pinning.md) - Start/end pins, viewport admission, the mounted column window, `columnOverscan` and RTL
+- [Header controls](./features/header-controls.md) - The pin, label, sort and filter controls a custom header renderer can place, the `icons` set, and the sort state of the `columnheader`
 - [Frozen rows](./features/frozen-rows.md) - Keep the first n displayed rows below the header, effective count and limits, the live announcement and the frozen DOM contract
 - [Row heights](./features/row-heights.md) - Per-row heights by identity, the scroll correction a change implies, paging, frozen rows and the published DOM contract
 - [Auto-fit and row resize](./features/auto-fit.md) - Row edge resize, one-shot row and column fits, their results and clamps, the edge handles and the grid shortcuts

@@ -104,6 +104,23 @@ export interface HeaderRendererParams {
   onPinChange: (pinned: ColumnPin | null) => void;
 }
 
+/** Options of an interactive header control: `icon` replaces what it shows, never how it behaves. */
+export interface HeaderControlOptions<TNode> {
+  icon?: TNode;
+}
+
+/** Built-in header controls, rendered by the wrapper. A control that does not apply returns null. */
+export interface HeaderControls<TNode> {
+  /** Header text: `headerName ?? field`. */
+  label: () => TNode;
+  /** Pin toggle: unpinned, left, right, unpinned (mirrored in RTL). */
+  pin: (options?: HeaderControlOptions<TNode>) => TNode;
+  /** Default sort indicator: stacked arrows plus the multi-sort index. Null when the column is not sortable. */
+  sort: () => TNode;
+  /** Filter button that opens the filter popup. Null when the column is not filterable. */
+  filter: (options?: HeaderControlOptions<TNode>) => TNode;
+}
+
 /** Filter renderer params: the content of a column's filter popup. */
 export interface FilterRendererParams {
   column: ColumnDefinition;

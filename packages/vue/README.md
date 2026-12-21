@@ -846,7 +846,8 @@ The public website documentation for this package lives outside this repository 
 | `cellRenderer`    | `VueCellRenderer`                   | -           | Global fallback cell renderer                               |
 | `editRenderer`    | `VueEditRenderer`                   | -           | Global fallback edit renderer                               |
 | `headerRenderer`  | `VueHeaderRenderer`                 | -           | Global fallback header renderer                             |
-| `pinIcon`         | `GridIcon`                          | push-pin    | SVG used by the default header's pin toggle (`:pin-icon`)   |
+| `icons`           | `Partial<GridIcons>`                | built-in    | SVG paths of the header controls: `pin`, `filter`, `sortAscending`, `sortDescending` |
+| `pinIcon`         | `GridIcon`                          | -           | Deprecated: use `icons.pin`                                 |
 | `onColumnResized` | `(event: ColumnResizedEvent) => void` | -         | Called with `{ columnId, width, viewIndex }`                |
 | `onColumnMoved`   | `(event: ColumnMovedEvent) => void`   | -         | Called with `{ columnId, fromViewIndex, toViewIndex }`      |
 | `onColumnPinned`  | `(event: ColumnPinnedEvent) => void`  | -         | Called with `{ columnId, pinned }` when a pin changes       |
@@ -922,14 +923,47 @@ interface HeaderRendererParams {
   colIndex: number;
   sortDirection?: "asc" | "desc";
   sortIndex?: number; // For multi-column sort
+  sortable: boolean;
+  filterable: boolean;
+  hasFilter: boolean;
+  pinned: "start" | "end" | null;
   onSort: (direction: "asc" | "desc" | null, addToExisting: boolean) => void;
+  onFilterClick: () => void;
+  onPinChange: (pinned: "start" | "end" | null) => void;
 }
 
-// Vue header renderer
-type VueHeaderRenderer = (
-  params: HeaderRendererParams,
-) => VNode | string | null;
+// What a Vue header renderer receives
+interface VueHeaderRendererParams extends HeaderRendererParams {
+  controls: {
+    label: () => VNode | null;
+    pin: (options?: { icon?: VNode | null }) => VNode | null;
+    sort: () => VNode | null; // null when the column is not sortable
+    filter: (options?: { icon?: VNode | null }) => VNode | null; // null when not filterable
+  };
+}
+
+// Vue header renderer: a render function, or a component taking the params as props
+type VueHeaderRenderer =
+  | ((params: VueHeaderRendererParams) => VNode | string | null)
+  | Component;
 ```
+
+### Header controls
+
+A custom header replaces the whole content of the header cell. `controls`
+hands it the built-in pin toggle, label, sort indicator and filter button, to
+place in any order or leave out:
+
+```ts
+const headerRenderer = ({ controls }: VueHeaderRendererParams) =>
+  h(Fragment, [controls.filter(), controls.label(), controls.sort()]);
+```
+
+In a component template each control is usable as a component:
+`<component :is="controls.sort" />`. `controls.pin({ icon })` and
+`controls.filter({ icon })` swap the icon and keep the button, its accessible
+name and its state. See [Header controls](https://github.com/GioPat/gp-grid/blob/master/docs/features/header-controls.md) for icons, labels and
+accessibility.
 
 ## Keyboard Shortcuts
 

@@ -139,12 +139,17 @@ export function FilterPopup({
 
   const columnId = column.colId ?? column.field;
   const customRenderer = resolveFilterRenderer(column, filterRenderers, globalFilterRenderer);
+  const title = formatLabel(labels.filterTitle, { column: column.headerName ?? column.field });
 
   return (
-    <div ref={popupRef} className="gp-grid-filter-popup" style={popupStyle}>
-      <div className="gp-grid-filter-header">
-        {formatLabel(labels.filterTitle, { column: column.headerName ?? column.field })}
-      </div>
+    <div
+      ref={popupRef}
+      className="gp-grid-filter-popup"
+      role="dialog"
+      aria-label={title}
+      style={popupStyle}
+    >
+      <div className="gp-grid-filter-header">{title}</div>
 
       {customRenderer
         ? (

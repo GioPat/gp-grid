@@ -470,9 +470,28 @@ interface HeaderRendererParams {
   colIndex: number;
   sortDirection?: SortDirection;
   sortIndex?: number;
+  sortable: boolean;
+  filterable: boolean;
+  hasFilter: boolean;
+  pinned: ColumnPin | null;
   onSort: (direction: SortDirection | null, addToExisting: boolean) => void;
+  onFilterClick: () => void;
+  onPinChange: (pinned: ColumnPin | null) => void;
+}
+
+// The built-in header controls a wrapper hands to its header renderers,
+// typed to the wrapper's node type.
+interface HeaderControls<TNode> {
+  label: () => TNode;
+  pin: (options?: { icon?: TNode }) => TNode;
+  sort: () => TNode;
+  filter: (options?: { icon?: TNode }) => TNode;
 }
 ```
+
+A custom adapter builds the controls with the shared helpers so its names,
+pin cycle and ARIA match the wrappers: `nextHeaderPin`, `nextHeaderPinLabel`,
+`headerFilterLabel`, `resolveHeaderSortA11y` and `resolveGridIcons`.
 
 ## Column identity and state
 

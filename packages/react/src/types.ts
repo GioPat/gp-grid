@@ -4,7 +4,7 @@ import type {
   RowId,
   AutoFitOptions,
   HistoryOptions,
-  ColumnDefinition,
+  ColumnDefinition as CoreColumnDefinition,
   ColumnGroupChild,
   ColumnGroupHeaderParams,
   ColumnGroupLimits,
@@ -26,9 +26,11 @@ import type {
   FreezeRowsOptions,
   FrozenRowsState,
   GroupLabelRendererParams,
+  HeaderControls,
   HeaderRendererParams,
   GridCore,
   GridIcon,
+  GridIcons,
   GridLabelOverrides,
   HighlightingOptions,
   RowDragEndEvent,
@@ -59,10 +61,20 @@ export type ReactCellRenderer = (params: CellRendererParams) => React.ReactNode;
 /** React edit renderer: A function that renders the cell while in edit mode */
 export type ReactEditRenderer = (params: EditRendererParams) => React.ReactNode;
 
+/** Header renderer params plus the built-in controls, to place anywhere in a custom header. */
+export interface ReactHeaderRendererParams extends HeaderRendererParams {
+  controls: HeaderControls<React.ReactNode>;
+}
+
 /** React header renderer: A function that renders a header cell */
 export type ReactHeaderRenderer = (
-  params: HeaderRendererParams,
+  params: ReactHeaderRendererParams,
 ) => React.ReactNode;
+
+/** Column definition whose inline `headerRenderer` receives the React `controls`. */
+export interface ColumnDefinition extends Omit<CoreColumnDefinition, "headerRenderer"> {
+  headerRenderer?: string | ((params: ReactHeaderRendererParams) => unknown);
+}
 
 /** Renders the content of a column's filter popup */
 export type ReactFilterContentRenderer = (
@@ -176,7 +188,9 @@ export interface GridProps<TData = unknown> {
   headerRenderer?: ReactHeaderRenderer;
   /** Global filter renderer, replacing the built-in filter popup content */
   filterRenderer?: ReactFilterRenderer;
-  /** SVG used by the default header's pin toggle. */
+  /** SVG icons of the header controls: pin, filter and the two sort arrows. */
+  icons?: Partial<GridIcons>;
+  /** @deprecated Use `icons.pin`. */
   pinIcon?: GridIcon;
 
   /** Initial viewport width for SSR (pixels). ResizeObserver takes over on client. */

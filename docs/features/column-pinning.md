@@ -155,24 +155,25 @@ remount. Horizontal `lineX`/`dropIndicatorX` are viewport x, a fill handle's
 ## Custom pin UI
 
 `HeaderRendererParams` gains `pinned` (the requested pin, or `null`) and
-`onPinChange(pinned)`, so a custom header can build its own pin control.
+`onPinChange(pinned)`, so a custom header can build its own pin control, or
+place the built-in one (see [Header controls](./header-controls.md)).
 `ColumnDefinition.pinned` remains the declarative form for configured pins.
 
 The default header renders a pin action before the column label. Each click
 cycles through physical left, physical right and unpinned. In RTL, the wrappers
 map those physical sides to the core's logical `end` and `start` values. The wrappers
-accept a framework-neutral `pinIcon` value when the default SVG should be
+accept a framework-neutral `icons.pin` value when the default SVG should be
 replaced:
 
 ```ts
-const pinIcon = {
-  path: "M1 1h2v2H1z",
-  viewBox: "0 0 4 4",
+const icons = {
+  pin: { path: "M1 1h2v2H1z", viewBox: "0 0 4 4" },
 };
 ```
 
-Pass it as `pinIcon={pinIcon}` in React, `:pin-icon="pinIcon"` in Vue, or
-`[pinIcon]="pinIcon"` in Angular. The path is rendered with `currentColor`, so
+Pass it as `icons={icons}` in React, `:icons="icons"` in Vue, or
+`[icons]="icons"` in Angular (`pinIcon` is the deprecated form of the same
+value). The path is rendered with `currentColor`, so
 the standard inactive, hover and active states still apply. The accessible name
 describes the next action and comes from `labels.pinLeftColumn`,
 `labels.pinRightColumn` or `labels.unpinColumn`.
@@ -184,7 +185,7 @@ describes the next action and comes from `labels.pinLeftColumn`,
 | Overscan | `columnOverscan` option | `columnOverscan` prop | `columnOverscan` prop | `columnOverscan` input |
 | Pin event | `onColumnPinned` option | `onColumnPinned` prop | `onColumnPinned` prop | `(onColumnPinned)` output |
 | Command | `columns.setPinned(id, pin)` | `gridRef.current.core` | template ref `.core` | component `.core` |
-| Icon | `GridIcon`, `defaultPinIcon` | `pinIcon` prop | `pin-icon` prop | `pinIcon` input |
+| Icon | `GridIcons`, `defaultGridIcons` | `icons` prop | `icons` prop | `icons` input |
 
 A custom adapter renders `state.columnWindow` (`start`, `center`, `end`) and
 reads viewport x from `core.geometry`. `getColumnClip(layoutIndex)` returns the

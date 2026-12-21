@@ -543,10 +543,10 @@ is room, so read the effective `region` from `core.columns.getState()` rather
 than assuming the request took effect.
 
 The default header cycles through physical left, physical right and unpinned.
-Override its glyph with `pinIcon` and its accessible names with
+Override its glyph with `icons.pin` and its accessible names with
 `labels.pinLeftColumn`/`labels.pinRightColumn`/`labels.unpinColumn`. A custom
 header renderer receives `pinned` and `onPinChange(pinned)` and can supply its
-own control.
+own control, or place the built-in one with `controls.pin()`.
 
 ```tsx
 <Grid
@@ -802,7 +802,8 @@ The public website documentation for this package lives outside this repository 
 | `cellRenderer`    | `ReactCellRenderer`                   | -           | Global fallback cell renderer                               |
 | `editRenderer`    | `ReactEditRenderer`                   | -           | Global fallback edit renderer                               |
 | `headerRenderer`  | `ReactHeaderRenderer`                 | -           | Global fallback header renderer                             |
-| `pinIcon`         | `GridIcon`                            | push-pin    | SVG used by the default header's pin toggle                 |
+| `icons`           | `Partial<GridIcons>`                  | built-in    | SVG paths of the header controls: `pin`, `filter`, `sortAscending`, `sortDescending` |
+| `pinIcon`         | `GridIcon`                            | -           | Deprecated: use `icons.pin`                                 |
 | `onColumnResized` | `(event: ColumnResizedEvent) => void` | -           | Called with `{ columnId, width, viewIndex }`                |
 | `onColumnMoved`   | `(event: ColumnMovedEvent) => void`   | -           | Called with `{ columnId, fromViewIndex, toViewIndex }`      |
 | `onColumnPinned`  | `(event: ColumnPinnedEvent) => void`  | -           | Called with `{ columnId, pinned }` when a pin changes       |
@@ -870,9 +871,47 @@ interface HeaderRendererParams {
   colIndex: number;
   sortDirection?: "asc" | "desc";
   sortIndex?: number; // For multi-column sort
+  sortable: boolean;
+  filterable: boolean;
+  hasFilter: boolean;
+  pinned: "start" | "end" | null;
   onSort: (direction: "asc" | "desc" | null, addToExisting: boolean) => void;
+  onFilterClick: () => void;
+  onPinChange: (pinned: "start" | "end" | null) => void;
+}
+
+// What a React header renderer receives
+interface ReactHeaderRendererParams extends HeaderRendererParams {
+  controls: {
+    label: () => React.ReactNode;
+    pin: (options?: { icon?: React.ReactNode }) => React.ReactNode;
+    sort: () => React.ReactNode; // null when the column is not sortable
+    filter: (options?: { icon?: React.ReactNode }) => React.ReactNode; // null when not filterable
+  };
 }
 ```
+
+### Header controls
+
+A custom header replaces the whole content of the header cell. `controls`
+hands it the built-in pin toggle, label, sort indicator and filter button, to
+place in any order or leave out:
+
+```tsx
+const headerRenderer: ReactHeaderRenderer = ({ controls, column }) => (
+  <>
+    {controls.filter()}
+    <TypeIcon type={column.cellDataType} />
+    {controls.label()}
+    {controls.sort()}
+  </>
+);
+```
+
+`controls.pin({ icon })` and `controls.filter({ icon })` swap the icon and keep
+the button, its accessible name and its state. Import `ColumnDefinition` from
+`@gp-grid/react` so an inline `headerRenderer` is typed with `controls`. See
+[Header controls](https://github.com/GioPat/gp-grid/blob/master/docs/features/header-controls.md) for icons, labels and accessibility.
 
 ## Keyboard Shortcuts
 
