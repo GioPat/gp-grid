@@ -100,6 +100,7 @@ import { createEnginePivotFixture } from "./conformance-pivot";
 import { createWritesFixture, WRITES_COLUMNS, WRITES_HEADER_HEIGHT, WRITES_HISTORY, WRITES_ROW_HEIGHT } from "./conformance-writes";
 import { usePivotSchema } from "./use-pivot-schema";
 import { searchFilter } from "./search-filter";
+import { conformanceHeader } from "./conformance-header";
 
 interface ConformanceRow {
   id: number;
@@ -310,6 +311,7 @@ export const ConformanceApp = (): React.ReactNode => {
   const [pivotSchema, setPivotSchema] = useState<PivotSchema>({ columns: [], columnGroups: [] });
   const [enginePivot] = useState(createEnginePivotFixture);
   const [writes] = useState(createWritesFixture);
+  const [customHeaders, setCustomHeaders] = useState(false);
   const [rowGroupsArm, setRowGroupsArm] = useState<RowGroupsArm>({ columns: [], grouping: null });
   const [arm, setArm] = useState<FixtureArm>(NO_ARM);
   const [groupsSchema, setGroupsSchema] = useState<ColumnGroupsSchema>(() => columnGroups.schemaFor("off"));
@@ -831,6 +833,7 @@ const hideColumn = useCallback(() => {
           <button data-testid="resize-host" onClick={resizeHost}>Resize host</button>
           <button data-testid="toggle-host-height" onClick={toggleHostHeight}>Toggle host height</button>
           <button data-testid="toggle-column-layout" onClick={toggleColumnLayout}>Toggle layout</button>
+          <button data-testid="toggle-custom-headers" onClick={() => setCustomHeaders((current) => current === false)}>Custom headers</button>
         </section>
         <section className="cf-group">
           <h2>Data</h2>
@@ -989,6 +992,7 @@ const hideColumn = useCallback(() => {
             onFrozenRowsChanged={frozen.recordFreezeEvent}
             cellRenderers={ROW_GROUP_RENDERERS}
             filterRenderers={{ searchOnly: searchFilter }}
+            headerRenderer={customHeaders ? conformanceHeader : undefined}
             rowGrouping={rowGroupsActive ? rowGroupsArm.grouping : undefined}
             groupLabelColumn={activeLabelColumn()}
             groupLabelRenderer={rowGroupsMode === "external" ? renderExternalLabel : undefined}

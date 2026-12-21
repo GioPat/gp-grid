@@ -43,6 +43,9 @@ export const GRID_HEADER_TEMPLATE = `
       @let tpl = headerTemplate(entry.column);
       @let box = leafBox(entry.headerBand);
       @let bands = leafBands(entry);
+      @let params = headerParams(entry.column, entry.layoutIndex, headerData);
+      @let sortA11y = sortState(headerData);
+      @let sortDescriptionId = sortDescriptionIdOf(entry.columnId, sortA11y);
       <div
         [attr.id]="leafId(entry.columnId)"
         class="gp-grid-header-cell"
@@ -51,7 +54,8 @@ export const GRID_HEADER_TEMPLATE = `
         [attr.aria-colindex]="displayedIndexOf()(entry.columnId) + 1"
         [attr.aria-rowindex]="bands?.rowIndex"
         [attr.aria-rowspan]="bands?.rowSpan"
-        [attr.aria-describedby]="bands?.describedBy"
+        [attr.aria-describedby]="describedBy(bands?.describedBy, sortDescriptionId)"
+        [attr.aria-sort]="sortA11y.ariaSort"
         [attr.data-col-index]="entry.layoutIndex"
         [attr.data-cell-region]="entry.region"
         [style.inset-inline-start.px]="entry.regionOffset"
@@ -62,58 +66,25 @@ export const GRID_HEADER_TEMPLATE = `
         @if (tpl) {
           <ng-container
             [ngTemplateOutlet]="tpl"
-            [ngTemplateOutletContext]="{ $implicit: headerParams(entry.column, entry.layoutIndex, headerData) }">
+            [ngTemplateOutletContext]="{ $implicit: params }"
+            [ngTemplateOutletInjector]="injector">
           </ng-container>
         } @else {
-          <button
-            type="button"
-            class="gp-grid-pin-button"
-            [class.active]="entry.column.pinned"
-            [attr.aria-label]="nextPinLabel(entry.column.pinned ?? null)"
-            [attr.aria-pressed]="entry.column.pinned ? 'true' : 'false'"
-            [title]="nextPinLabel(entry.column.pinned ?? null)"
-            (pointerdown)="onPinPointerDown($event)"
-            (click)="onPinClick($event, entry.columnId, entry.column.pinned ?? null)">
-            <svg
-              aria-hidden="true"
-              width="16"
-              height="16"
-              [attr.viewBox]="pinIcon().viewBox ?? '0 0 24 24'">
-              <path [attr.d]="pinIcon().path" fill="currentColor"/>
-            </svg>
-          </button>
-          <span class="gp-grid-header-text">{{ entry.column.headerName ?? entry.column.field }}</span>
+          <gp-grid-header-pin [params]="params" />
+          <gp-grid-header-label [params]="params" />
+          @if (params.sortable || params.filterable) {
+            <span class="gp-grid-header-icons">
+              <gp-grid-header-sort [params]="params" />
+              <gp-grid-header-filter [params]="params" />
+            </span>
+          }
         }
-        <span class="gp-grid-header-icons">
-          @if (sortingEnabled() && entry.column.sortable !== false) {
-            <span class="gp-grid-sort-arrows">
-              <span class="gp-grid-sort-arrows-stack">
-                <svg
-                  [class]="'gp-grid-sort-arrow-up' + (headerData?.sortDirection === 'asc' ? ' active' : '')"
-                  width="8" height="6" viewBox="0 0 8 6">
-                  <path d="M4 0L8 6H0L4 0Z" fill="currentColor"/>
-                </svg>
-                <svg
-                  [class]="'gp-grid-sort-arrow-down' + (headerData?.sortDirection === 'desc' ? ' active' : '')"
-                  width="8" height="6" viewBox="0 0 8 6">
-                  <path d="M4 6L0 0H8L4 6Z" fill="currentColor"/>
-                </svg>
-              </span>
-              @if ((headerData?.sortIndex ?? 0) > 0) {
-                <span class="gp-grid-sort-index">{{ headerData?.sortIndex }}</span>
-              }
-            </span>
-          }
-          @if (entry.column.filterable !== false) {
-            <span
-              [class]="'gp-grid-filter-icon' + (headerData?.hasFilter ? ' active' : '')"
-              (pointerdown)="onFilterPointerDown($event, entry.layoutIndex)">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M4 4h16l-6 8v5l-4 2v-7L4 4z"/>
-              </svg>
-            </span>
-          }
-        </span>
+        @if (sortDescriptionId) {
+          <span
+            [attr.id]="sortDescriptionId"
+            class="gp-grid-visually-hidden"
+            aria-hidden="true">{{ sortA11y.description }}</span>
+        }
         @if (entry.column.resizable !== false) {
           <div
             gpGridResizeHandle

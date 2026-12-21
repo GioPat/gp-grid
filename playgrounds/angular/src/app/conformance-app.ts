@@ -1,5 +1,11 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, computed, effect, signal, viewChild } from '@angular/core';
-import { GpGridComponent, createColumnarDataSource } from '@gp-grid/angular';
+import {
+  GpGridComponent,
+  GridHeaderFilterComponent,
+  GridHeaderLabelComponent,
+  GridHeaderSortComponent,
+  createColumnarDataSource,
+} from '@gp-grid/angular';
 import type {
   AngularColumnDefinition,
   AngularColumnGroupChild,
@@ -18,6 +24,7 @@ import type {
   ColumnStateUpdate,
   ColumnLayoutMode,
   FilterContentTemplate,
+  HeaderRendererTemplate,
   FreezeRowsOptions,
   GridCore,
   GroupLabelRendererTemplate,
@@ -240,7 +247,13 @@ const createColumnarFixture = () => {
 
 @Component({
   selector: 'app-root',
-  imports: [GpGridComponent, SearchFilterComponent],
+  imports: [
+    GpGridComponent,
+    GridHeaderFilterComponent,
+    GridHeaderLabelComponent,
+    GridHeaderSortComponent,
+    SearchFilterComponent,
+  ],
   template: `
     <!-- PRD 008: prints the renderer's rowKind, so a spec can read it. -->
     <ng-template #rowKindProbe let-params>
@@ -258,6 +271,13 @@ const createColumnarFixture = () => {
     <ng-template #searchFilter let-params>
       <app-search-filter [params]="params" />
     </ng-template>
+    <!-- Header-controls specs: the built-in controls rearranged around a marker, no pin, a custom filter icon. -->
+    <ng-template #customHeader let-params>
+      <gp-grid-header-filter [params]="params"><span data-testid="custom-funnel">F</span></gp-grid-header-filter>
+      <span data-testid="custom-header-mark">{{ params.columnId }}</span>
+      <gp-grid-header-label [params]="params" />
+      <gp-grid-header-sort [params]="params" />
+    </ng-template>
     <main data-conformance-framework="angular">
       <div class="cf-controls">
         <section class="cf-group">
@@ -268,6 +288,7 @@ const createColumnarFixture = () => {
           <button data-testid="resize-host" (click)="resizeHost()">Resize host</button>
           <button data-testid="toggle-host-height" (click)="toggleHostHeight()">Toggle host height</button>
           <button data-testid="toggle-column-layout" (click)="toggleColumnLayout()">Toggle layout</button>
+          <button data-testid="toggle-custom-headers" (click)="customHeaders.set(!customHeaders())">Custom headers</button>
         </section>
         <section class="cf-group">
           <h2>Data</h2>
@@ -433,6 +454,7 @@ const createColumnarFixture = () => {
               [rowResize]="autoFitActive()"
               [getRowId]="getRowId"
               [filterRenderers]="{ searchOnly: { content: searchFilter, clear: 'default' } }"
+              [headerRenderer]="activeHeaderRenderer()"
               (onCellValueChanged)="onCellValueChanged($event)"
               (onWriteRejected)="onWriteRejected($event)"
               (onWriteCommitted)="writes.recordWrite($event)"
@@ -524,6 +546,7 @@ export class ConformanceApp implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('rowKindProbe', { static: true }) protected rowKindProbe!: CellRendererTemplate;
   @ViewChild('externalLabel', { static: true }) protected externalLabel!: GroupLabelRendererTemplate;
   @ViewChild('searchFilter', { static: true }) protected searchFilter!: FilterContentTemplate;
+  @ViewChild('customHeader', { static: true }) protected customHeader!: HeaderRendererTemplate;
   protected rowGroupRenderers: Record<string, CellRendererTemplate> = {};
   protected readonly bandHeights = signal<readonly number[]>(NO_BAND_HEIGHTS);
   protected readonly groupLimits = signal<ColumnGroupLimits>(NO_GROUP_LIMITS);
@@ -535,6 +558,7 @@ export class ConformanceApp implements OnInit, AfterViewInit, OnDestroy {
   protected readonly writeRejected = signal(0);
   protected readonly columnState = signal<ColumnStateUpdate[]>([]);
   protected readonly columnLayout = signal<ColumnLayoutMode>('fit');
+  protected readonly customHeaders = signal(false);
   protected readonly hostWidth = signal(600);
   protected readonly hostHeight = signal(FROZEN_HOST_HEIGHT);
   protected readonly freezeOverride = signal<FreezeRowsOptions | undefined | null>(null);
@@ -989,6 +1013,11 @@ export class ConformanceApp implements OnInit, AfterViewInit, OnDestroy {
     for (const column of core?.columns.get() ?? []) {
       core?.columns.setPinned(column.colId ?? column.field, null);
     }
+  }
+
+  // The published input type drops `| null`, its "no renderer" value.
+  protected activeHeaderRenderer(): HeaderRendererTemplate {
+    return (this.customHeaders() ? this.customHeader : null) as HeaderRendererTemplate;
   }
 
   protected toggleColumnLayout(): void {

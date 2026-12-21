@@ -50,6 +50,7 @@ import type {
   FrozenRowsState,
   GridCore,
   GridIcon,
+  GridIcons,
   GridLabelOverrides,
   HighlightingOptions,
   RowDragEndEvent,
@@ -61,7 +62,7 @@ import type {
   RowResizedEvent,
   ResizeTarget,
 } from '@gp-grid/core';
-import { defaultPinIcon, resolveGridLabels, toInlineX } from '@gp-grid/core';
+import { resolveGridIcons, resolveGridLabels, toInlineX } from '@gp-grid/core';
 import {
   GridHeaderComponent,
   GridBodyComponent,
@@ -70,7 +71,7 @@ import {
 } from './components';
 import type {
   HeaderPointerDownEvent,
-  FilterPointerDownEvent,
+  HeaderFilterOpenEvent,
   ResizePointerDownEvent,
   CellPointerDownEvent,
   CellPointerEnterEvent,
@@ -127,8 +128,10 @@ export class GpGridComponent implements OnInit, AfterViewInit, OnDestroy {
   filterRenderers = input<Record<string, AngularFilterRenderer>>({});
   /** Replaces the built-in filter popup content for every column. */
   filterRenderer = input<AngularFilterRenderer | null>(null);
-  /** SVG used by the default header's pin toggle. */
-  pinIcon = input<GridIcon>(defaultPinIcon);
+  /** SVG icons of the header controls: pin, filter and the two sort arrows. */
+  icons = input<Partial<GridIcons> | undefined>(undefined);
+  /** @deprecated Use `icons.pin`. */
+  pinIcon = input<GridIcon | undefined>(undefined);
   editRenderer = input<EditRendererTemplate | null>(null);
   highlighting = input<HighlightingOptions | null>(null);
   rowDragEntireRow = input<boolean>(false);
@@ -178,6 +181,11 @@ export class GpGridComponent implements OnInit, AfterViewInit, OnDestroy {
   labels = input<GridLabelOverrides>({});
 
   protected readonly resolvedLabels = computed(() => resolveGridLabels(this.labels()));
+  protected readonly resolvedIcons = computed(() => resolveGridIcons(this.icons(), this.pinIcon()));
+  protected readonly openFilterColumnId = computed(() => {
+    const column = this.vm.filterPopup()?.column;
+    return column === undefined ? null : column.colId ?? column.field;
+  });
 
   /** Rendered on the root; a fit measured under another revision is stale. */
   protected readonly layoutRevision = computed(() => this.vm.columnWindow()?.layout.revision ?? null);
@@ -337,7 +345,7 @@ export class GpGridComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  protected onFilterPointerDown(evt: FilterPointerDownEvent): void {
+  protected onHeaderFilterOpen(evt: HeaderFilterOpenEvent): void {
     this.vm.setFilterAnchor(evt.anchorEl);
     const rect = evt.anchorEl.getBoundingClientRect();
     this.bindings.coreRef?.sortFilter.openFilterPopup(evt.colIndex, {

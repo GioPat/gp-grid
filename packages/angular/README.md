@@ -73,6 +73,27 @@ Import the stylesheet once (e.g. in `styles.css` or `angular.json`):
 
 For custom cell, edit, and header renderers, pass `ng-template` references via the column `cellRenderer` / `editRenderer` / `headerRenderer` fields — see the [Angular docs](https://www.gp-grid.io/docs/angular) for the full API.
 
+### Header controls
+
+A custom header template owns the whole content of the header cell. The
+built-in controls are standalone components that take the template's params, to
+place in any order or leave out:
+
+```html
+<ng-template #header let-params>
+  <gp-grid-header-filter [params]="params" />
+  <gp-grid-header-label [params]="params" />
+  <gp-grid-header-sort [params]="params" />
+</ng-template>
+```
+
+Import `GridHeaderLabelComponent`, `GridHeaderPinComponent`,
+`GridHeaderSortComponent` and `GridHeaderFilterComponent` from
+`@gp-grid/angular`. Content projected into `<gp-grid-header-pin>` or
+`<gp-grid-header-filter>` replaces its icon and keeps the button, its
+accessible name and its state. The grid does not append the sort arrows and
+the filter icon after a custom template: add the two components to keep them. See [Header controls](https://github.com/GioPat/gp-grid/blob/master/docs/features/header-controls.md) for icons, labels and accessibility.
+
 ## Dependency injection
 
 For components that want lifecycle-managed cleanup or testable seams, use `provideGridData` and `injectGridData`. They wire the same mutable data source through Angular's DI, mirroring `useGridData` in `@gp-grid/react` and `@gp-grid/vue`. The service implements `OnDestroy` and clears the data source automatically when the component is destroyed.
@@ -141,7 +162,7 @@ override exists, plus `resolvedWidth` (displayed CSS px, `0` while hidden).
 
 `columnOverscan` (default `240` CSS px) is how far past each clip edge center
 columns stay mounted. The default header cycles through physical left, physical
-right and unpinned. `pinIcon` replaces its SVG; `labels.pinLeftColumn`,
+right and unpinned. `icons.pin` replaces its SVG; `labels.pinLeftColumn`,
 `labels.pinRightColumn` and `labels.unpinColumn` replace its accessible names.
 
 Pinning: set `pinned: "start"` or `"end"` on a definition, or call
