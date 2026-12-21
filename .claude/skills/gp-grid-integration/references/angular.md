@@ -246,7 +246,11 @@ import {
   ChangeDetectorRef,
   inject,
 } from "@angular/core";
-import { GpGridComponent } from "@gp-grid/angular";
+import {
+  GpGridComponent,
+  GridHeaderFilterComponent,
+  GridHeaderSortComponent,
+} from "@gp-grid/angular";
 import type {
   AngularColumnDefinition,
   CellRendererTemplate,
@@ -258,7 +262,7 @@ import type {
 @Component({
   selector: "app-people-grid",
   standalone: true,
-  imports: [GpGridComponent],
+  imports: [GpGridComponent, GridHeaderFilterComponent, GridHeaderSortComponent],
   template: `
     <ng-template #ageBadge let-params>
       <span [class]="ageTone(params.value)" style="padding: 2px 8px; border-radius: 12px">
@@ -266,8 +270,11 @@ import type {
       </span>
     </ng-template>
 
+    <!-- A custom header owns the whole cell: place the built-in controls it should keep. -->
     <ng-template #cityHeader let-params>
       <strong>🏙 {{ params.column.headerName }}</strong>
+      <gp-grid-header-sort [params]="params" />
+      <gp-grid-header-filter [params]="params" />
     </ng-template>
 
     <ng-template #cityEditor let-params>
@@ -349,6 +356,7 @@ Important details:
 
 - **Templates are resolved at `AfterViewInit`** with `{ static: true }`. Build the columns array there, then call `cdr.detectChanges()` to push the new columns into the grid input. Building columns in the constructor or class fields gives `undefined` template refs.
 - **`let-params`** receives the full renderer params object. Use property access in the template (`params.value`, `params.rowData`, `params.column`, `params.columnId`, etc.); `params.columnId` is the normalized `colId ?? field` and `params.rowId` is present when the row has a stable id.
+- **Header templates own the whole header cell.** The built-in controls are standalone components that take the template's params: `<gp-grid-header-label>`, `<gp-grid-header-pin>`, `<gp-grid-header-sort>` and `<gp-grid-header-filter>` (`GridHeaderLabelComponent`, `GridHeaderPinComponent`, `GridHeaderSortComponent`, `GridHeaderFilterComponent`). One that is not placed is not rendered; content projected into the pin or filter component replaces its icon. `params.onFilterClick()`, `params.onSort(direction, addToExisting)` and `params.onPinChange(pinned)` drive fully custom controls.
 - **For edit renderers**, call `event.stopPropagation()` in `keydown` so the grid's keyboard handler doesn't intercept arrow keys / Enter while the user types in the editor.
 - **Column TemplateRef changes**: if you reassign `this.columns` later, run `cdr.detectChanges()` (or use signals — see below) so Angular pushes the new array into the `[columns]` input. Reassignment reconciles by column id (`colId ?? field`) without recreating the core — sort, filter, scroll and each surviving column's user state survive, and a new array reference is never a reset. To control that state yourself, bind `[columnState]` (`ColumnStateUpdate[]`); the component applies it through `core.columns.setState` whenever it changes.
 
@@ -822,7 +830,8 @@ Inputs:
 | `[cellRenderer]` | `CellRendererTemplate \| null` | `null` |
 | `[headerRenderer]` | `HeaderRendererTemplate \| null` | `null` |
 | `[filterRenderer]` | `AngularFilterRenderer \| null` (global fallback) | `null` |
-| `[pinIcon]` | `GridIcon` | push-pin SVG |
+| `[icons]` | `Partial<GridIcons>` (`pin`, `filter`, `sortAscending`, `sortDescending`) | built-in SVGs |
+| `[pinIcon]` | `GridIcon` (deprecated, use `[icons]`) | — |
 | `[editRenderer]` | `EditRendererTemplate \| null` | `null` |
 | `[highlighting]` | `HighlightingOptions \| null` | `null` |
 | `[rowDragEntireRow]` | `boolean` | `false` |

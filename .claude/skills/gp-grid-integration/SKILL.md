@@ -132,11 +132,36 @@ needs a remount.
 
 The default header cycles through physical left, physical right and unpinned;
 replace its glyph with the wrapper's
-`pinIcon` value (`{ path, viewBox? }`, or `defaultPinIcon` from core) and its
+`icons.pin` value (`{ path, viewBox? }`; `pinIcon` is the deprecated form) and its
 accessible names with `labels.pinLeftColumn`, `labels.pinRightColumn` and
 `labels.unpinColumn`. A custom
 header renderer receives `pinned` and `onPinChange(pinned)`.
 See [docs/features/column-pinning.md](../../../docs/features/column-pinning.md).
+
+### Header controls
+
+A custom `headerRenderer` replaces the whole content of the header cell, in
+every wrapper. To keep the built-in controls, place them from the renderer:
+React and Vue receive `controls` (`label()`, `pin(options?)`, `sort()`,
+`filter(options?)`), Angular uses `<gp-grid-header-label>`,
+`<gp-grid-header-pin>`, `<gp-grid-header-sort>` and `<gp-grid-header-filter>`
+with `[params]="params"`. A control that is not placed is not rendered, and
+`sort` / `filter` render nothing when the column is not sortable / filterable.
+Never rebuild these buttons by hand: the controls carry the accessible names,
+`tabindex="-1"`, the pointer guard and the class the filter popup ignores.
+
+- **Icons:** the `icons` option (`pin`, `filter`, `sortAscending`,
+  `sortDescending`, each `{ path, viewBox? }`) re-themes every header. For one
+  control, `pin` and `filter` take an `icon` node (Angular: projected content);
+  the control keeps its button, name and state.
+- **Sort state:** the `columnheader` carries `aria-sort` on the primary sort
+  column and a hidden description on the secondary ones, with or without a
+  custom renderer, so a custom indicator drawn from `sortDirection` /
+  `sortIndex` stays accessible.
+- **Labels:** `filterColumn`, `filterColumnActive`, `sortPriorityAscending`,
+  `sortPriorityDescending` (token `{priority}`), next to the pin labels.
+
+See [docs/features/header-controls.md](../../../docs/features/header-controls.md).
 
 ### Frozen rows (`freezeRows`)
 
@@ -782,7 +807,7 @@ The query returns `{ rows: TData[]; totalRows: number }`. Paginated loading is t
 - **Row dragging:** `rowDragEntireRow={true}` to drag from any cell, OR set `rowDrag: true` on a specific column to make that column the handle. Listen with `onRowDragEnd({ rowId, fromViewIndex, toViewIndex })` — **the consumer must reorder the underlying data**, the grid does not mutate it. Disabled while rows are grouped.
 - **Column resize / move:** on by default. Drag the inline-end edge of a header to resize (double-click it to fit), drag the header body to reorder. Listen with `onColumnResized({ columnId, width, viewIndex })` and `onColumnMoved({ columnId, fromViewIndex, toViewIndex })` to persist user state.
 - **Column hide:** set `hidden: true` as the column's initial default (keeps it in the definition array); after mount, toggle visibility through `columns.setState` or the wrapper's `columnState` input.
-- **Column pin:** `pinned: "start"` / `"end"` on the column, or `columns.setPinned`. Pinned columns stay visible while the rest scroll; the header toggle (`pinIcon`) does the same. Listen with `onColumnPinned({ columnId, pinned })` to persist. A pin that does not fit renders in the center — check `region` in `columns.getState()`.
+- **Column pin:** `pinned: "start"` / `"end"` on the column, or `columns.setPinned`. Pinned columns stay visible while the rest scroll; the header toggle (`icons.pin`) does the same. Listen with `onColumnPinned({ columnId, pinned })` to persist. A pin that does not fit renders in the center — check `region` in `columns.getState()`.
 - **Frozen rows:** `freezeRows={{ count: 3 }}` keeps the first displayed rows below the header; a changed prop applies in place through `frozenRows.set` (no remount). Read `core.frozenRows.get()` for the effective count and its `limit`, and listen with `onFrozenRowsChanged(state)`. See [Frozen rows](#frozen-rows-freezerows).
 - **Highlighting (row / column / cell, incl. crosshair):** pass `highlighting={{ computeRowClasses, computeColumnClasses, computeCellClasses }}`. Each callback gets a context with `isHovered`, `isActive`, `isSelected`, etc., and returns CSS class names. Combine `computeRowClasses` + `computeColumnClasses` for an Excel-style crosshair. Define the highlight CSS classes globally (not scoped) — gp-grid renders cells outside any per-component CSS scope. Apply translucent row backgrounds through `.gp-grid-row.<class> .gp-grid-cell`; a translucent background on the row itself lets horizontally scrolling content show through pinned regions.
 - **Dark mode:** `darkMode={true}` adds a `.gp-grid-container--dark` modifier; the grid's CSS handles the rest.
@@ -791,7 +816,7 @@ The query returns `{ rows: TData[]; totalRows: number }`. Paginated loading is t
 - **Scrolling:** a press while a touch fling or a wheel glide is still moving the content only stops it; it selects, sorts and toggles nothing. `wheelDampening` (0-1) applies to the vertical wheel on very large (scaled) grids only.
 - **SSR:** the wrappers are SSR-safe (no `ResizeObserver` use during SSR). Pass `initialWidth` / `initialHeight` (pixels) so the first server-rendered paint isn't 0×0.
 - **Styling:** the global default gp-grid styling defines most of the aesthetics classes with `:where`, this means that you can override the styling. Please consider using also CSS variables to make sure the look and feel of gp-grid is the same as the entire application.
-- **Localization (`labels` prop):** every user-visible string can be overridden by passing `labels={{ ... }}` (typed as `GridLabelOverrides`) to the grid. Covers the filter popup title (`filterTitle`, token `{column}`), the AND/OR toggles (`and`, `or`), buttons (`apply`, `clear`, `addCondition`, `removeCondition`, `addGroup`, `removeGroup`, `selectAll`, `deselectAll`), pin controls (`pinLeftColumn`, `pinRightColumn`, `unpinColumn`), the frozen-prefix announcement (`frozenRowsLimited`, tokens `{effective}` and `{requested}`), the column-group rejection messages (nested `columnSchemaErrors.*`, tokens `{id}` and `{limit}`), the group and total row labels (nested `rowGroups.label`, tokens `{value}` and `{count}`, `rowGroups.grandTotal`, and `rowGroups.loadFailed`, the title of a server group whose page failed), placeholders (`valuePlaceholder`, `searchPlaceholder`, `betweenSeparator`), mode toggles (`valuesMode`, `conditionMode`), messages (`tooManyValues` token `{count}`, `emptyState`, `errorPrefix` token `{message}`), and the nested `operators.*` dropdown labels (contains, startsWith, between, …). Top-level, nested operator and nested schema-error labels are independently optional; unspecified labels fall back to English defaults. `GridLabels` and `GridLabelOverrides` are re-exported by every wrapper. See each framework reference for the exact prop syntax.
+- **Localization (`labels` prop):** every user-visible string can be overridden by passing `labels={{ ... }}` (typed as `GridLabelOverrides`) to the grid. Covers the filter popup title (`filterTitle`, token `{column}`), the AND/OR toggles (`and`, `or`), buttons (`apply`, `clear`, `addCondition`, `removeCondition`, `addGroup`, `removeGroup`, `selectAll`, `deselectAll`), pin controls (`pinLeftColumn`, `pinRightColumn`, `unpinColumn`), the filter control (`filterColumn`, `filterColumnActive`), the secondary-sort description (`sortPriorityAscending`, `sortPriorityDescending`, token `{priority}`), the frozen-prefix announcement (`frozenRowsLimited`, tokens `{effective}` and `{requested}`), the column-group rejection messages (nested `columnSchemaErrors.*`, tokens `{id}` and `{limit}`), the group and total row labels (nested `rowGroups.label`, tokens `{value}` and `{count}`, `rowGroups.grandTotal`, and `rowGroups.loadFailed`, the title of a server group whose page failed), placeholders (`valuePlaceholder`, `searchPlaceholder`, `betweenSeparator`), mode toggles (`valuesMode`, `conditionMode`), messages (`tooManyValues` token `{count}`, `emptyState`, `errorPrefix` token `{message}`), and the nested `operators.*` dropdown labels (contains, startsWith, between, …). Top-level, nested operator and nested schema-error labels are independently optional; unspecified labels fall back to English defaults. `GridLabels` and `GridLabelOverrides` are re-exported by every wrapper. See each framework reference for the exact prop syntax.
 - **Long cell text:** the default renderer truncates overflow with an ellipsis (`…`) and shows the full value via a native `title` tooltip. Set `wrapText: true` on a column to wrap onto new lines instead — the extra lines are clipped to the fixed row height, so pair it with the built-in tooltip or the double-click `peekable` overlay to read the full value.
 
 Interaction events are object-shaped in all wrappers — a deliberate 0.x→1.0 break with no compatibility adapter.

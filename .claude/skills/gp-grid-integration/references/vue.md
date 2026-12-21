@@ -251,7 +251,17 @@ SFC form: define a component that receives `EditRendererParams` as props and emi
 
 ### Header renderers
 
-`VueHeaderRenderer = (params: HeaderRendererParams) => VNode | string | null` or a Vue component. `HeaderRendererParams` exposes `column`, `colIndex`, `sortDirection`, `sortIndex`, `onSort(direction, addToExisting)`.
+`VueHeaderRenderer = (params: VueHeaderRendererParams) => VNode | string | null` or a Vue component taking the params as props. `VueHeaderRendererParams` exposes `column`, `columnId`, `colIndex`, `sortDirection`, `sortIndex`, `sortable`, `filterable`, `hasFilter`, `pinned`, `onSort(direction, addToExisting)`, `onFilterClick()`, `onPinChange(pinned)` and `controls`.
+
+A custom header replaces the whole cell content, so the built-in controls only appear where the renderer places them: `controls.label()`, `controls.pin(options?)`, `controls.sort()` and `controls.filter(options?)`, each returning a `VNode` or `null` (`sort` / `filter` when the column is not sortable / filterable). `pin({ icon })` and `filter({ icon })` swap the icon and keep the button, its accessible name and its state.
+
+```ts
+// Annotate the params: `VueHeaderRenderer` also accepts components, so they are not inferred.
+const headerRenderer = ({ controls }: VueHeaderRendererParams) =>
+  h(Fragment, [controls.filter(), controls.label(), controls.sort()]);
+```
+
+In a component template each control works as a component: `<component :is="controls.sort" />`. Declare `controls: HeaderControls<VNode | null>` in the props and set `inheritAttrs: false` when the template has several roots.
 
 A column group's `headerRenderer` is a `VueGroupHeaderRenderer` (render function or component, inline or a key of the same `header-renderers` registry) and receives `ColumnGroupHeaderParams` (`group`, `groupId`, `band`, `region`, `leafCount`, `columnIds`). The global `header-renderer` does not apply to groups.
 
@@ -432,7 +442,7 @@ A pin that does not fit the viewport renders in the scrolling center until it
 is admitted, so persist the request but read the effective `region` from
 `core.columns.getState()`. `:column-overscan` (default `240` px) is how far past
 each clip edge center columns stay mounted; an open editor keeps its column
-mounted regardless. The default header action uses `:pin-icon` and cycles through
+mounted regardless. The default header action uses `:icons` (`pin`) and cycles through
 physical left, physical right and unpinned; override `pinLeftColumn`,
 `pinRightColumn` and `unpinColumn` in `:labels` for its accessible names. See
 [docs/features/column-pinning.md](../../../../docs/features/column-pinning.md).
@@ -733,7 +743,8 @@ two options. See the SKILL.md "Writes, undo and redo" section and [docs/features
 | `:edit-renderer` | `VueEditRenderer` | — |
 | `:header-renderer` | `VueHeaderRenderer` | — |
 | `:filter-renderer` | `VueFilterRenderer` (global fallback) | — |
-| `:pin-icon` | `GridIcon` | push-pin SVG |
+| `:icons` | `Partial<GridIcons>` (`pin`, `filter`, `sortAscending`, `sortDescending`) | built-in SVGs |
+| `:pin-icon` | `GridIcon` (deprecated, use `:icons`) | — |
 | `:initial-width` / `:initial-height` | `number` | — |
 | `:highlighting` | `HighlightingOptions<TData>` | — |
 | `:labels` | `GridLabelOverrides` | English defaults |
