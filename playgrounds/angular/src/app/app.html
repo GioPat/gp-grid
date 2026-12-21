@@ -33,6 +33,10 @@
       </svg>
       {{ params.column.headerName ?? params.column.field }}
     </span>
+    <span class="gp-grid-header-icons">
+      <gp-grid-header-sort [params]="params" />
+      <gp-grid-header-filter [params]="params" />
+    </span>
   </ng-template>
 
   <ng-template #searchFilter let-params>

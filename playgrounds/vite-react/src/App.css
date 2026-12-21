@@ -39,6 +39,15 @@
   background-color: rgba(245, 158, 11, 0.5) !important;
 }
 
+.demo-header-type {
+  margin-inline: 6px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 10px;
+  background-color: var(--gp-grid-primary-light);
+  color: var(--gp-grid-primary);
+}
+
 .demo-grid-shell {
   width: min(100%, 1100px);
   height: clamp(360px, 64dvh, 680px);

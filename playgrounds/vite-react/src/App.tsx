@@ -22,6 +22,7 @@ import { DebugOverlay } from "./DebugOverlay";
 import { createDemoServerSource } from "./demo-server-groups";
 import { createDemoPivotSource } from "./demo-pivot";
 import { createDemoColumnarSource, createWideColumns, WIDE_COLUMN_COUNT } from "./demo-columnar";
+import { demoHeader } from "./demo-header";
 import { usePivotSchema } from "./use-pivot-schema";
 import { searchFilter } from "./search-filter";
 
@@ -481,6 +482,7 @@ function MainDemo() {
   const pivotActive = pivotSource !== null;
   const [columnar, setColumnar] = useState(false);
   const [wide, setWide] = useState(false);
+  const [customHeaders, setCustomHeaders] = useState(false);
   const columnarSource = useMemo(
     () => (columnar || wide ? createDemoColumnarSource(initialRowData, wide ? WIDE_COLUMN_COUNT : 0) : null),
     [columnar, wide],
@@ -767,6 +769,20 @@ function MainDemo() {
           Wide
         </button>
         <button
+          onClick={() => setCustomHeaders((value) => !value)}
+          aria-pressed={customHeaders}
+          style={{
+            padding: "6px 12px",
+            borderRadius: "4px",
+            border: "none",
+            cursor: "pointer",
+            backgroundColor: customHeaders ? "#3b82f6" : "#374151",
+            color: customHeaders ? "white" : "#9ca3af",
+          }}
+        >
+          Custom headers
+        </button>
+        <button
           onClick={() => gridRef.current?.core?.rowGroups.setExpanded(null, true)}
           disabled={groupRows === false && serverGroups === false && pivot === false}
           style={{
@@ -811,6 +827,7 @@ function MainDemo() {
           headerHeight={DEMO_HEADER_HEIGHT}
           cellRenderers={cellRenderers}
           editRenderers={editRenderers}
+          headerRenderer={customHeaders ? demoHeader : undefined}
           rowDragEntireRow
           onRowDragEnd={({ fromViewIndex, toViewIndex }) => console.log(`Row drag: ${fromViewIndex} → ${toViewIndex}`)}
         />
