@@ -149,7 +149,7 @@ A React renderer is plain JSX. The renderer types:
 ```ts
 type ReactCellRenderer = (params: CellRendererParams) => React.ReactNode;
 type ReactEditRenderer = (params: EditRendererParams) => React.ReactNode;
-type ReactHeaderRenderer = (params: HeaderRendererParams) => React.ReactNode;
+type ReactHeaderRenderer = (params: ReactHeaderRendererParams) => React.ReactNode; // HeaderRendererParams + controls
 ```
 
 Two ways to wire a renderer to a column:
@@ -296,17 +296,23 @@ See `playgrounds/vite-react/src/App.tsx` `MultiSelectEditor` for the full styled
 ### Header renderers
 
 ```tsx
-const headerRenderers = {
-  withIcon: (params: HeaderRendererParams) => (
-    <span style={{ display: "flex", gap: 4, alignItems: "center" }}>
+const headerRenderers: Record<string, ReactHeaderRenderer> = {
+  withIcon: ({ controls }) => (
+    <>
       <BellIcon />
-      <span>{params.column.headerName ?? params.column.field}</span>
-    </span>
+      {controls.label()}
+      <span className="gp-grid-header-icons">
+        {controls.sort()}
+        {controls.filter()}
+      </span>
+    </>
   ),
 };
 ```
 
-`HeaderRendererParams` exposes `column`, `colIndex`, `sortDirection`, `sortIndex`, and `onSort(direction, addToExisting)` if you want to drive sorting from the custom header.
+A custom header replaces the whole cell content, so the built-in controls only appear where the renderer places them: `controls.label()`, `controls.pin(options?)`, `controls.sort()` and `controls.filter(options?)`. `sort()` / `filter()` return `null` when the column is not sortable / filterable. `pin({ icon })` and `filter({ icon })` swap the icon and keep the button, its accessible name and its state. Type inline column renderers with `ColumnDefinition` from `@gp-grid/react` (not from core) so `controls` is known.
+
+`ReactHeaderRendererParams` also exposes `column`, `columnId`, `colIndex`, `sortDirection`, `sortIndex`, `sortable`, `filterable`, `hasFilter`, `pinned`, and `onSort(direction, addToExisting)`, `onFilterClick()`, `onPinChange(pinned)` for fully custom controls.
 
 A column group's `headerRenderer` is a `ReactGroupHeaderRenderer` (inline, or a key of the same `headerRenderers` registry) and receives `ColumnGroupHeaderParams` (`group`, `groupId`, `band`, `region`, `leafCount`, `columnIds`). The global `headerRenderer` does not apply to groups.
 
@@ -500,7 +506,7 @@ A pin that does not fit the viewport renders in the scrolling center until it
 is admitted, so persist the request but read the effective `region` from
 `core.columns.getState()`. `columnOverscan` (default `240` px) is how far past
 each clip edge center columns stay mounted; an open editor keeps its column
-mounted regardless. The default header action uses `pinIcon` and cycles through
+mounted regardless. The default header action uses `icons.pin` and cycles through
 physical left, physical right and unpinned; override `pinLeftColumn`,
 `pinRightColumn` and `unpinColumn` in `labels` for its accessible names. See
 [docs/features/column-pinning.md](../../../../docs/features/column-pinning.md).
@@ -796,7 +802,8 @@ through the same command and is refused as a whole when a cell moved on
 | `editRenderer` | `ReactEditRenderer` | — | global fallback |
 | `headerRenderer` | `ReactHeaderRenderer` | — | global fallback |
 | `filterRenderer` | `ReactFilterRenderer` | — | global fallback for every filterable column |
-| `pinIcon` | `GridIcon` | push-pin SVG | custom path and optional viewBox for the default header toggle |
+| `icons` | `Partial<GridIcons>` | built-in SVGs | `pin`, `filter`, `sortAscending`, `sortDescending`: path and optional viewBox for the header controls |
+| `pinIcon` | `GridIcon` | — | deprecated, use `icons.pin` |
 | `initialWidth` / `initialHeight` | `number` | — | SSR initial paint |
 | `gridRef` | `RefObject<GridRef<TData> \| null>` | — | programmatic API |
 | `highlighting` | `HighlightingOptions<TData>` | — | row/col/cell class callbacks |
