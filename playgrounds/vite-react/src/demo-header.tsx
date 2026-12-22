@@ -44,14 +44,14 @@ const Glyph = ({ path }: { path: string }) => (
 );
 
 /** Set on the ID column itself, so it wins over the grid-level "Custom headers". */
-export const idHeader: ReactHeaderRenderer = ({ controls }) => (
+export const idHeader: ReactHeaderRenderer = ({ controls, sortDirection }) => (
   <>
     <span className="demo-id-header-key">
       <Glyph path={KEY_PATH} />
     </span>
     {controls.label()}
     <span className="gp-grid-header-icons">
-      {controls.sort()}
+      {sortDirection && controls.sort()}
       {controls.filter({ icon: <Glyph path={LENS_PATH} /> })}
       {controls.pin({ icon: <Glyph path={LOCK_PATH} /> })}
     </span>
