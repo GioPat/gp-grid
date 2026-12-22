@@ -186,32 +186,34 @@
 }
 
 /* Filter icon */
+/* Not in `:where`: an application's bare `button` rules would win over it. */
 .gp-grid-filter-icon {
+  appearance: none;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: 20px;
   height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--gp-grid-text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 :where(.gp-grid-filter-icon) {
-  appearance: none;
-  padding: 0;
-  border: none;
-  background: transparent;
-  border-radius: 4px;
-  cursor: pointer;
-  color: var(--gp-grid-text-secondary);
-  transition: background-color 0.15s ease, color 0.15s ease;
   margin-inline-start: 2px;
 }
 
-:where(.gp-grid-filter-icon:hover) {
+.gp-grid-filter-icon:hover {
   background-color: var(--gp-grid-hover);
   color: var(--gp-grid-primary);
 }
 
-:where(.gp-grid-filter-icon.active) {
+.gp-grid-filter-icon.active {
   color: var(--gp-grid-primary);
   background-color: var(--gp-grid-primary-light);
 }
