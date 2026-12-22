@@ -22,7 +22,7 @@ import { DebugOverlay } from "./DebugOverlay";
 import { createDemoServerSource } from "./demo-server-groups";
 import { createDemoPivotSource } from "./demo-pivot";
 import { createDemoColumnarSource, createWideColumns, WIDE_COLUMN_COUNT } from "./demo-columnar";
-import { demoHeader } from "./demo-header";
+import { demoHeader, idHeader } from "./demo-header";
 import { usePivotSchema } from "./use-pivot-schema";
 import { searchFilter } from "./search-filter";
 
@@ -298,9 +298,10 @@ const columns: ColumnDefinition[] = [
   {
     field: "id",
     cellDataType: "number",
-    width: 80,
+    width: 150,
     headerName: "ID",
     cellRenderer: "bold", // Reference renderer by key
+    headerRenderer: idHeader,
   },
   {
     field: "name",

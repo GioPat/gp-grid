@@ -48,6 +48,12 @@
   color: var(--gp-grid-primary);
 }
 
+.demo-id-header-key {
+  display: inline-flex;
+  margin-inline-end: 6px;
+  color: #fbbf24;
+}
+
 .demo-grid-shell {
   width: min(100%, 1100px);
   height: clamp(360px, 64dvh, 680px);

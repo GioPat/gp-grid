@@ -26,6 +26,20 @@
     <span class="age-badge" [attr.data-tone]="ageTone(params.value)">{{ params.value }}</span>
   </ng-template>
 
+  <ng-template #idHeader let-params>
+    <span class="id-header-key"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2a8 8 0 0 0-7.7 10.3L2 16.6V22h5.4v-3h3v-3l1.3-1.3A8 8 0 1 0 14 2zm3 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg></span>
+    <gp-grid-header-label [params]="params" />
+    <span class="gp-grid-header-icons">
+      <gp-grid-header-sort [params]="params" />
+      <gp-grid-header-filter [params]="params">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>
+      </gp-grid-header-filter>
+      <gp-grid-header-pin [params]="params">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5v3H5v12h14V10h-2V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3z"/></svg>
+      </gp-grid-header-pin>
+    </span>
+  </ng-template>
+
   <ng-template #cityHeader let-params>
     <span class="gp-grid-header-text city-header">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

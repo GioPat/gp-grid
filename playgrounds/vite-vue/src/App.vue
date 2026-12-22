@@ -16,6 +16,7 @@ import type { WriteCommittedEvent } from "@gp-grid/vue";
 import Currency from "./renderers/Currency.vue";
 import StatusBadge from "./renderers/StatusBadge.vue";
 import Bold from "./renderers/Bold.vue";
+import IdHeader from "./renderers/IdHeader.vue";
 import Tags from "./renderers/Tags.vue";
 import AgeBucket from "./renderers/AgeBucket.vue";
 import SearchFilter from "./renderers/SearchFilter.vue";
@@ -126,9 +127,10 @@ const columns: ColumnDefinition[] = [
     {
         field: "id",
         cellDataType: "number",
-        width: 80,
+        width: 150,
         headerName: "ID",
         cellRenderer: Bold,
+        headerRenderer: IdHeader,
     },
     { field: "name", editable: true, cellDataType: "text", width: 150, headerName: "Name" },
     {
