@@ -1,7 +1,7 @@
 import { Component, signal, computed, effect, PLATFORM_ID, ViewChild, AfterViewInit, ChangeDetectorRef, inject, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { isPlatformBrowser } from '@angular/common';
-import { GpGridComponent, GridHeaderFilterComponent, GridHeaderSortComponent, provideGridData, injectGridData, createRowGrouping, PIVOT_LABEL_COLUMN_ID } from '@gp-grid/angular';
+import { GpGridComponent, GridHeaderFilterComponent, GridHeaderLabelComponent, GridHeaderPinComponent, GridHeaderSortComponent, provideGridData, injectGridData, createRowGrouping, PIVOT_LABEL_COLUMN_ID } from '@gp-grid/angular';
 import type {
   AngularColumnDefinition,
   AngularColumnGroupChild,
@@ -130,7 +130,7 @@ const ROWS = generateRows(1_500_000);
 
 @Component({
   selector: 'app-root',
-  imports: [GpGridComponent, GridHeaderFilterComponent, GridHeaderSortComponent, FormsModule, SearchFilterComponent],
+  imports: [GpGridComponent, GridHeaderFilterComponent, GridHeaderLabelComponent, GridHeaderPinComponent, GridHeaderSortComponent, FormsModule, SearchFilterComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
   providers: [
@@ -154,6 +154,7 @@ export class App implements AfterViewInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
 
   @ViewChild('ageBadge', { static: true }) ageBadge!: CellRendererTemplate;
+  @ViewChild('idHeader', { static: true }) idHeader!: HeaderRendererTemplate;
   @ViewChild('cityHeader', { static: true }) cityHeader!: HeaderRendererTemplate;
   @ViewChild('cityEditor', { static: true }) cityEditor!: EditRendererTemplate;
   @ViewChild('searchFilter', { static: true }) searchFilter!: FilterContentTemplate;
@@ -334,7 +335,7 @@ export class App implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.columns = [
-      { field: 'id', cellDataType: 'number', headerName: 'ID', width: 80, sortable: true },
+      { field: 'id', cellDataType: 'number', headerName: 'ID', width: 150, sortable: true, filterable: true, headerRenderer: this.idHeader },
       { field: 'name', cellDataType: 'text', headerName: 'Name', width: 200, sortable: true, filterable: true, editable: true },
       { field: 'age', cellDataType: 'number', headerName: 'Age', width: 100, sortable: true, filterable: true, cellRenderer: this.ageBadge, valueFormatter: formatAge },
       { field: 'city', cellDataType: 'text', headerName: 'City', width: 150, sortable: true, filterable: true, editable: true, headerRenderer: this.cityHeader, editRenderer: this.cityEditor, valueFormatter: (v) => `🏙 ${String(v ?? "")}` },
