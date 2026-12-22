@@ -83,6 +83,20 @@ test("the default controls are named, out of the tab order and do not sort", asy
   expect(pageErrors).toEqual([]);
 });
 
+test("an application's global button styles leave the controls alone", async ({ page }, testInfo) => {
+  await openFixture(page, testInfo.project.name);
+  await page.addStyleTag({
+    content: "button { border: 3px solid red; border-radius: 9px; background: red; color: red; }",
+  });
+  for (const control of [".gp-grid-filter-icon", ".gp-grid-pin-button"]) {
+    const button = headerCell(page, NAME).locator(control);
+    await expect(button).toHaveCSS("border-top-width", "0px");
+    await expect(button).toHaveCSS("border-top-left-radius", "4px");
+    await expect(button).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(button).not.toHaveCSS("color", "rgb(255, 0, 0)");
+  }
+});
+
 test("a custom header places the controls and keeps their behaviour", async ({ page }, testInfo) => {
   const pageErrors = await openFixture(page, testInfo.project.name);
   await page.getByTestId("toggle-custom-headers").click();
