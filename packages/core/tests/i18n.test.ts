@@ -16,7 +16,7 @@ import type {
   GridFilterOperatorLabels,
   GridLabelOverrides,
   GridLabels,
-  GridRowGroupLabels,
+  GridAnnouncementLabels, GridRowGroupLabels,
 } from "../src/i18n";
 import type { ColumnSchemaErrorCode } from "../src/types";
 
@@ -50,10 +50,10 @@ describe("resolveGridLabels", () => {
   });
 
   it("allows every visible label to be overridden independently", () => {
-    const nested = new Set(["operators", "columnSchemaErrors", "rowGroups"]);
+    const nested = new Set(["operators", "columnSchemaErrors", "rowGroups", "announcements"]);
     const topLevelKeys = Object.keys(defaultGridLabels).filter(
       (key) => nested.has(key) === false,
-    ) as Array<Exclude<keyof GridLabels, "operators" | "columnSchemaErrors" | "rowGroups">>;
+    ) as Array<Exclude<keyof GridLabels, "operators" | "columnSchemaErrors" | "rowGroups" | "announcements">>;
     for (const key of topLevelKeys) {
       const customValue = `custom-${key}`;
       const overrides = { [key]: customValue } as GridLabelOverrides;
@@ -83,6 +83,13 @@ describe("resolveGridLabels", () => {
       const customValue = `custom-${key}`;
       const labels = resolveGridLabels({ rowGroups: { [key]: customValue } });
       expect(labels.rowGroups[key]).toBe(customValue);
+    }
+
+    const announcementKeys = Object.keys(defaultGridLabels.announcements) as Array<keyof GridAnnouncementLabels>;
+    for (const key of announcementKeys) {
+      const customValue = `custom-${key}`;
+      const labels = resolveGridLabels({ announcements: { [key]: customValue } });
+      expect(labels.announcements).toEqual({ ...defaultGridLabels.announcements, [key]: customValue });
     }
   });
 });

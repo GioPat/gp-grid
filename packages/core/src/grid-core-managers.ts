@@ -23,10 +23,11 @@ import { ViewSync } from "./grid-core-view-sync";
 import type { GridGeometryService } from "./geometry/grid-geometry";
 import type { FrozenRowsState } from "./geometry";
 import type { HeaderBandLayout } from "./types/geometry";
-import type { GridCoreConfig } from "./grid-core-config";
+import { isRootRtl, type GridCoreConfig } from "./grid-core-config";
 import type { CellValue, ColumnDefinition, HierarchyChange } from "./types";
 import { createRecordWrites, type RecordWrites } from "./grid-core-record-writes";
 import { WriteHistory } from "./history/write-history";
+import { ColumnAnnouncer } from "./grid-core-column-announcer";
 
 export interface GridManagersDeps<TData> {
   batcher: InstructionBatcher;
@@ -68,6 +69,7 @@ export interface GridManagers<TData> {
   view: ViewSync<TData>;
   recordWrites: RecordWrites;
   history: WriteHistory | null;
+  announcer: ColumnAnnouncer;
 }
 
 export const buildGridManagers = <TData>(
@@ -182,6 +184,14 @@ export const buildGridManagers = <TData>(
   });
   editManager.onInstruction((instruction) => batcher.emit(instruction));
 
+  const announcer = new ColumnAnnouncer({
+    batcher,
+    labels: config.labels,
+    getColumns,
+    getRevision: () => deps.getGeometry().revision,
+    isRtl: () => isRootRtl(config),
+  });
+
   const sortFilter = new SortFilterManager<TData>({
     getColumns,
     isSortingEnabled: () => config.sortingEnabled,
@@ -205,6 +215,8 @@ export const buildGridManagers = <TData>(
       // Handled in onSortFilterChange via batcher.start/flush
       // so all UI updates arrive as a single atomic batch.
     },
+    onSortChanged: (colId, sortModel) => announcer.sortChanged(colId, sortModel),
+    onFilterChanged: (colId, active) => announcer.filterChanged(colId, active),
   });
   sortFilter.onInstruction((instruction) => batcher.emit(instruction));
 
@@ -280,5 +292,6 @@ export const buildGridManagers = <TData>(
     sortFilter,
     view,
     recordWrites,
+    announcer,
   };
 };

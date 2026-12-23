@@ -913,6 +913,11 @@ the button, its accessible name and its state. Import `ColumnDefinition` from
 `@gp-grid/react` so an inline `headerRenderer` is typed with `controls`. See
 [Header controls](https://github.com/GioPat/gp-grid/blob/master/docs/features/header-controls.md) for icons, labels and accessibility.
 
+The controls are not tab stops. On the active cell's column, Alt+O sorts
+(Alt+Shift+O adds to the multi-sort), Alt+L opens the filter popup and Alt+P
+cycles the pin. Sort, filter and pin changes are announced to screen readers
+with `labels.announcements`.
+
 ## Keyboard Shortcuts
 
 | Key                | Action                            |
@@ -935,6 +940,10 @@ the button, its accessible name and its state. Import `ColumnDefinition` from
 | Alt + Shift + Left / Right | Move the active column within its region |
 | Alt + Enter        | Fit the active column             |
 | Alt + Shift + Enter | Fit the active row (`rowResize`) |
+| Alt + O            | Cycle the sort of the active column |
+| Alt + Shift + O    | Add the active column to the multi-sort |
+| Alt + L            | Open the active column's filter popup |
+| Alt + P            | Cycle the pin of the active column |
 
 ## Styling
 

@@ -979,6 +979,9 @@ To integrate @gp-grid/core with any UI framework:
 6. **Return the focus** to the container when your editor closes on Enter, Escape or
    Tab: `focusGridContainer(inputElement)`, or honor `KeyboardResult.focusContainer`
    when the core keyboard handler closed it
+7. **Pass `code` with key events** and open the popup named by
+   `KeyboardResult.openFilterCol`, so Alt+O, Alt+L and Alt+P work: see
+   [Header controls](https://github.com/GioPat/gp-grid/blob/master/docs/features/header-controls.md#keyboard)
 
 ### Example: Minimal Adapter Pattern
 

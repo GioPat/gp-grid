@@ -19,17 +19,9 @@ import type {
   VueHeaderRendererParams,
   VueHeaderRendererRegistry,
 } from "../types";
+import { openHeaderFilter } from "@gp-grid/core";
 import { createHeaderControls } from "./headerControls";
 import { invokeRenderer } from "./utils";
-
-const needsDistinctValues = (column: ColumnDefinition): boolean => {
-  const dataType = column.cellDataType;
-  return (
-    dataType === "text" ||
-    dataType === "boolean" ||
-    dataType === "object"
-  );
-};
 
 export interface RenderHeaderOptions {
   column: ColumnDefinition;
@@ -49,18 +41,6 @@ export interface RenderHeaderOptions {
   headerRenderers: VueHeaderRendererRegistry;
   globalHeaderRenderer?: VueHeaderRenderer;
 }
-
-const openFilterPopup = (options: RenderHeaderOptions): void => {
-  const { column, colIndex, core, container } = options;
-  const headerCell = container?.querySelector<HTMLElement>(`[data-col-index="${colIndex}"]`);
-  if (headerCell === null || headerCell === undefined) return;
-  const { top, left, width, height } = headerCell.getBoundingClientRect();
-  core?.sortFilter.openFilterPopup(
-    colIndex,
-    { top, left, width, height },
-    needsDistinctValues(column),
-  );
-};
 
 const headerParams = (options: RenderHeaderOptions): VueHeaderRendererParams => {
   const { column, sortable, filterable, core } = options;
@@ -82,7 +62,7 @@ const headerParams = (options: RenderHeaderOptions): VueHeaderRendererParams => 
       core?.columns.setPinned(columnId, pinned);
     },
     onFilterClick: () => {
-      if (filterable) openFilterPopup(options);
+      if (filterable) openHeaderFilter(core, options.container, options.colIndex);
     },
   };
   return { ...params, controls: createHeaderControls(params, options) };

@@ -462,6 +462,7 @@ export type {
   GridLabels,
   GridLabelOverrides,
   GridRowGroupLabels,
+  GridAnnouncementLabels,
   GridFilterOperatorLabels,
   GridColumnSchemaErrorLabels,
   FilterOperatorOption,
@@ -492,6 +493,9 @@ export {
   DataSourceOwner,
   InputEventAdapter,
   createDomMeasurementHost,
+  openHeaderFilter,
+  openHeaderFilterFromKey,
+  returnFocusFromFilter,
 } from "./adapter";
 export type {
   PendingRowDragDeps,

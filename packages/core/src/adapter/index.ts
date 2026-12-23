@@ -24,6 +24,7 @@ export type { BatchChangeSetters } from "./batch-applier";
 export { DataSourceOwner } from "./data-source-owner";
 export { InputEventAdapter } from "./input-event-adapter";
 export { createDomMeasurementHost } from "./measure-dom";
+export { openHeaderFilter, openHeaderFilterFromKey, returnFocusFromFilter } from "./header-filter";
 export type {
   InputEventAdapterDeps,
   CellPointerAction,

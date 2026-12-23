@@ -35,6 +35,8 @@ export interface UseInputHandlerOptions {
   onBeforeProgrammaticScroll?: () => void;
   /** Apply a dampened wheel delta keeping its fraction; false writes it directly. */
   scrollByWheel?: (domDy: number) => boolean;
+  /** Open and focus the filter popup a shortcut asked for. */
+  onOpenFilter: (colIndex: number) => void;
 }
 
 export interface UseInputHandlerResult {
@@ -80,6 +82,7 @@ export function useInputHandler<TData>(
     filterPopupOpen,
     onBeforeProgrammaticScroll,
     scrollByWheel,
+    onOpenFilter,
   } = options;
 
   // Auto-scroll interval ref
@@ -460,6 +463,7 @@ export function useInputHandler<TData>(
       const result = core.input.handleKeyDown(
         {
           key: normalizeHorizontalKey(e.key, readIsRtl(container)),
+          code: e.code,
           shiftKey: e.shiftKey,
           ctrlKey: e.ctrlKey,
           metaKey: e.metaKey,
@@ -481,6 +485,7 @@ export function useInputHandler<TData>(
         onBeforeProgrammaticScroll?.();
         scrollCellIntoView(core, container, result.scrollToCell.row, result.scrollToCell.col);
       }
+      if (result.openFilterCol !== undefined) onOpenFilter(result.openFilterCol);
     },
     [
       coreRef,
@@ -489,6 +494,7 @@ export function useInputHandler<TData>(
       editingCell,
       filterPopupOpen,
       onBeforeProgrammaticScroll,
+      onOpenFilter,
     ]
   );
 

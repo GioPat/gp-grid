@@ -62,7 +62,7 @@ import type {
   RowResizedEvent,
   ResizeTarget,
 } from '@gp-grid/core';
-import { resolveGridIcons, resolveGridLabels, toInlineX } from '@gp-grid/core';
+import { openHeaderFilterFromKey, resolveGridIcons, resolveGridLabels, returnFocusFromFilter, toInlineX } from '@gp-grid/core';
 import {
   GridHeaderComponent,
   GridBodyComponent,
@@ -471,6 +471,13 @@ export class GpGridComponent implements OnInit, AfterViewInit, OnDestroy {
     if (result.preventDefault) event.preventDefault();
     if (result.focusContainer) this.container.nativeElement.focus({ preventScroll: true });
     if (result.scrollToCell) this.bindings.scrollToCell(result.scrollToCell);
+    if (result.openFilterCol !== undefined) this.openFilterFromKey(result.openFilterCol);
+  }
+
+  private openFilterFromKey(colIndex: number): void {
+    openHeaderFilterFromKey(this.container.nativeElement, colIndex, (anchorEl) =>
+      this.onHeaderFilterOpen({ colIndex, anchorEl }),
+    );
   }
 
   protected onPaste(event: ClipboardEvent): void {
@@ -505,6 +512,7 @@ export class GpGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   protected onFilterClose(): void {
+    returnFocusFromFilter(this.container.nativeElement);
     this.bindings.coreRef?.sortFilter.closeFilterPopup();
     this.vm.filterPopup.set(null);
   }

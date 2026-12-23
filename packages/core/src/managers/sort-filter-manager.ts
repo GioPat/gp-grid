@@ -39,9 +39,16 @@ export interface SortFilterManagerOptions<TData> {
   onSortFilterChange: () => Promise<void>;
   /** Called after data refresh to update UI */
   onDataRefreshed: () => void;
+  /** The sort changed and its data arrived. */
+  onSortChanged?: (colId: string, sortModel: readonly SortModel[]) => void;
+  /** A filter was applied or cleared and its data arrived. */
+  onFilterChanged?: (colId: string, active: boolean) => void;
   /** Sort, filter and the filter popup are ignored while a load is in flight. */
   isLoading?: () => boolean;
 }
+
+const sortSignature = (sortModel: readonly SortModel[]): string =>
+  JSON.stringify(sortModel.map(({ colId, direction }) => [colId, direction]));
 
 // =============================================================================
 // SortFilterManager
@@ -88,6 +95,7 @@ export class SortFilterManager<TData = Record<string, unknown>> {
     const column = columns.find((c) => (c.colId ?? c.field) === colId);
     if (column?.sortable === false) return;
 
+    const previous = sortSignature(this.sortModel);
     const existingIndex = this.sortModel.findIndex((s) => s.colId === colId);
 
     if (addToExisting) {
@@ -104,6 +112,7 @@ export class SortFilterManager<TData = Record<string, unknown>> {
 
     await this.options.onSortFilterChange();
     this.options.onDataRefreshed();
+    if (sortSignature(this.sortModel) !== previous) this.options.onSortChanged?.(colId, this.sortModel);
   }
 
   private isLoading(): boolean {
@@ -127,6 +136,7 @@ export class SortFilterManager<TData = Record<string, unknown>> {
     const column = columns.find((c) => (c.colId ?? c.field) === colId);
     if (column?.filterable === false) return;
 
+    const wasActive = this.hasActiveFilter(colId);
     // Handle null or an empty legacy string before canonical normalization.
     const isEmpty =
       filter === null ||
@@ -158,6 +168,8 @@ export class SortFilterManager<TData = Record<string, unknown>> {
 
     await this.options.onSortFilterChange();
     this.options.onDataRefreshed();
+    const isActive = this.hasActiveFilter(colId);
+    if (wasActive || isActive) this.options.onFilterChanged?.(colId, isActive);
   }
 
   /**

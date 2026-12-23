@@ -8,11 +8,10 @@ import type { FillManager } from "./fill";
 import type { SlotPoolManager } from "./slot-pool";
 import type { EditManager } from "./edit-manager";
 import { InputHandler } from "./input-handler";
-import type { HighlightManager, SortFilterManager, TransactionResult } from "./managers";
-import { InstructionBatcher } from "./managers";
+import { InstructionBatcher, type HighlightManager, type SortFilterManager, type TransactionResult } from "./managers";
 import type { RowDataManager } from "./managers/row-data-manager";
 import { RowHeightOverrides, type LocateRowIds } from "./managers/row-height-overrides";
-import { type GridCoreConfig, resolveGridCoreConfig } from "./grid-core-config";
+import { type GridCoreConfig, isRootRtl, resolveGridCoreConfig } from "./grid-core-config";
 import { buildGridManagers } from "./grid-core-managers";
 import { createCoreGeometry } from "./grid-core-geometry";
 import { ColumnModel } from "./column-model";
@@ -217,6 +216,7 @@ export class GridCore<TData = unknown> {
       maxRowHeight: this.config.autoFit.maxRowHeight,
       resizeRow: (viewIndex, height) => this.rowHeightsController.resize(viewIndex, height),
       toggleGroupAt: (viewIndex) => this.rowGroupsController.toggleAt(viewIndex),
+      isRtl: () => isRootRtl(this.config),
     });
   }
 

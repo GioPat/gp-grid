@@ -6,6 +6,8 @@
 // down to their filter popup / body components, so a user only has to
 // override the labels they care about via the `labels` prop/input.
 
+import { defaultAnnouncementLabels, type GridAnnouncementLabels } from "./i18n-announcements";
+
 /** Labels for the filter operator dropdowns, keyed by semantic meaning. */
 export interface GridFilterOperatorLabels {
   /** Text operator: contains */
@@ -151,19 +153,22 @@ export interface GridLabels {
   columnSchemaErrors: GridColumnSchemaErrorLabels;
   /** Group and total row labels. */
   rowGroups: GridRowGroupLabels;
+  /** Sort, filter and pin announcements. */
+  announcements: GridAnnouncementLabels;
 }
 
 /**
  * Consumer overrides for grid labels. Every top-level label and every nested
- * operator, schema-error and row-group label can be changed independently.
+ * operator, schema-error, row-group and announcement label can be changed independently.
  */
 export type GridLabelOverrides = Omit<
   Partial<GridLabels>,
-  "operators" | "columnSchemaErrors" | "rowGroups"
+  "operators" | "columnSchemaErrors" | "rowGroups" | "announcements"
 > & {
   operators?: Partial<GridFilterOperatorLabels>;
   columnSchemaErrors?: Partial<GridColumnSchemaErrorLabels>;
   rowGroups?: Partial<GridRowGroupLabels>;
+  announcements?: Partial<GridAnnouncementLabels>;
 };
 
 /** English defaults for every grid label. */
@@ -232,13 +237,14 @@ export const defaultGridLabels: GridLabels = {
     grandTotal: "Grand total",
     loadFailed: "Loading failed. Expand again to retry.",
   },
+  announcements: defaultAnnouncementLabels,
 };
 
 /**
  * Merge a partial label set over the English defaults, producing a complete
  * `GridLabels`. Top-level keys are shallow-merged, and `operators`,
- * `columnSchemaErrors` and `rowGroups` one level deep; the defaults are
- * never mutated.
+ * `columnSchemaErrors`, `rowGroups` and `announcements` one level deep; the
+ * defaults are never mutated.
  */
 export const resolveGridLabels = (
   overrides?: GridLabelOverrides,
@@ -256,6 +262,10 @@ export const resolveGridLabels = (
   rowGroups: {
     ...defaultGridLabels.rowGroups,
     ...overrides?.rowGroups,
+  },
+  announcements: {
+    ...defaultGridLabels.announcements,
+    ...overrides?.announcements,
   },
 });
 
@@ -278,3 +288,4 @@ export {
   getDateOperatorOptions,
 } from "./i18n-operator-options";
 export type { FilterOperatorOption } from "./i18n-operator-options";
+export type { GridAnnouncementLabels } from "./i18n-announcements";

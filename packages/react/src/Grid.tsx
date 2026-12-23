@@ -14,6 +14,9 @@ import {
   createClientDataSource,
   createDataSourceFromArray,
   createDomMeasurementHost,
+  openHeaderFilter,
+  openHeaderFilterFromKey,
+  returnFocusFromFilter,
   calculateFillHandlePosition,
   readIsRtl,
   toInlineX,
@@ -289,6 +292,11 @@ export function Grid<TData = unknown>(
     return (columnId: string): number => index.get(columnId) ?? 0;
   }, [state.layout]);
 
+  const handleOpenFilter = useCallback((colIndex: number) => {
+    const root = outerContainerRef.current;
+    openHeaderFilterFromKey(root, colIndex, () => openHeaderFilter(coreRef.current, root, colIndex));
+  }, []);
+
   // Unified input handling (replaces useFillDrag, useSelectionDrag, useKeyboardNavigation)
   const {
     handleCellMouseDown,
@@ -309,6 +317,7 @@ export function Grid<TData = unknown>(
     filterPopupOpen: state.filterPopup?.isOpen ?? false,
     onBeforeProgrammaticScroll: stopTouchScroll,
     scrollByWheel,
+    onOpenFilter: handleOpenFilter,
   });
 
   const rowGroupCells = useRowGroupCellContext(coreRef, {
@@ -603,6 +612,7 @@ export function Grid<TData = unknown>(
   // Handle filter popup close
   const handleFilterPopupClose = useCallback(() => {
     const core = coreRef.current;
+    returnFocusFromFilter(outerContainerRef.current);
     if (core) {
       core.sortFilter.closeFilterPopup();
     }

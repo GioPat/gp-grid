@@ -2,6 +2,7 @@
 // The DOM half of a one-shot fit (PRD 007 D2): the only module that writes a
 // measuring style. No observer, no timer and no state.
 
+import { readIsRtl } from "./inline-axis";
 import type {
   ColumnMeasurement,
   MeasurementHost,
@@ -154,4 +155,5 @@ export const createDomMeasurementHost = (
     const root = readRoot(getRoot);
     return root === null ? null : readColumns(root, layoutIndexes);
   },
+  isRtl: () => readIsRtl(getRoot()),
 });

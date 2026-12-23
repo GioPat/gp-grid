@@ -4,7 +4,7 @@
 // handling in-place.
 
 import type { GridCore } from "./grid-core";
-import type { CellPosition, CellRange, RowGroupResult, SortDirection } from "./types";
+import type { CellPosition, CellRange, RowGroupResult } from "./types";
 import type {
   PointerEventData,
   KeyEventData,
@@ -28,24 +28,13 @@ import {
   computeCellTarget,
   applyGridResizeAction,
   resolveHandleFit,
+  cycleSortDirection,
   isGroupRow,
   wheelDeltaToPx,
   DOM_DELTA_PIXEL,
   MotionGate,
   type InputCommands,
 } from "./input";
-
-// =============================================================================
-// Helpers (module-private)
-// =============================================================================
-
-const cycleSortDirection = (
-  current: SortDirection | null | undefined,
-): SortDirection | null => {
-  if (current == null) return "asc";
-  if (current === "asc") return "desc";
-  return null;
-};
 
 // =============================================================================
 // InputHandler Class
@@ -361,7 +350,7 @@ export class InputHandler<TData = unknown> {
   handleDragEnd(): void {
     if (this.columnResize.isActive) return this.columnResize.end();
     if (this.rowResize.isActive) return this.rowResize.end();
-    if (this.columnMove.isActive) return this.columnMove.end(cycleSortDirection);
+    if (this.columnMove.isActive) return this.columnMove.end();
     if (this.rowDrag.isActive) return this.rowDrag.end();
     this.selectionDrag.end();
     this.fillDrag.end();

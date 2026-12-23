@@ -6,7 +6,8 @@ import { formatLabel } from "./i18n";
 import type { GridLabels } from "./i18n";
 import type { ColumnPin, SortDirection } from "./types";
 
-const inlineStartPin = (rtl: boolean): ColumnPin => (rtl ? "end" : "start");
+/** The pin that sits on the physical left. */
+export const inlineStartPin = (rtl: boolean): ColumnPin => (rtl ? "end" : "start");
 
 /** Pin the toggle moves to: unpinned, physical left, physical right, unpinned. */
 export const nextHeaderPin = (pinned: ColumnPin | null, rtl: boolean): ColumnPin | null => {
