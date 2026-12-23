@@ -6,7 +6,7 @@ import type {
   InputResult,
   PointerEventData,
 } from "../types/input";
-import type { SortDirection } from "../types";
+import { cycleSortDirection } from "./header-keys";
 import { AUTO_SCROLL_SPEED, AUTO_SCROLL_THRESHOLD } from "./auto-scroll-util";
 import { inlineOffset } from "../adapter/inline-axis";
 import { DragGesture } from "./drag-gesture";
@@ -101,11 +101,11 @@ export class ColumnMoveDrag<TData = unknown> {
     return null;
   }
 
-  end(cycleSortDirection: (current: SortDirection | null | undefined) => SortDirection | null): void {
+  end(): void {
     if (this.gesture.thresholdMet) {
       this.commitMove();
     } else {
-      this.treatAsHeaderClick(cycleSortDirection);
+      this.treatAsHeaderClick();
     }
     this.reset();
   }
@@ -124,9 +124,7 @@ export class ColumnMoveDrag<TData = unknown> {
     }
   }
 
-  private treatAsHeaderClick(
-    cycleSortDirection: (current: SortDirection | null | undefined) => SortDirection | null,
-  ): void {
+  private treatAsHeaderClick(): void {
     const column = this.core.columns.get()[this.sourceColIndex];
     if (!column) return;
     const colId = column.colId ?? column.field;

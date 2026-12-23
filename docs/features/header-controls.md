@@ -142,8 +142,51 @@ icon in an `aria-hidden` element. The renderer picks the icon from its params:
   `aria-haspopup="dialog"` and `aria-expanded`. The popup is a `dialog` named
   by `labels.filterTitle`.
 - The pin toggle is named after its next action and carries `aria-pressed`.
-- The controls have `tabindex="-1"`, so the grid stays a single tab stop.
+- The controls have `tabindex="-1"`, so the grid stays a single tab stop. The
+  [shortcuts](#keyboard) below do the same from the active cell.
 - The multi-sort index and every icon are `aria-hidden`.
+
+## Keyboard
+
+The shortcuts act on the active cell's column, with the default header or a
+custom one:
+
+| Key | Action |
+|---|---|
+| Alt+O | Cycle the sort: ascending, descending, cleared |
+| Alt+Shift+O | The same, added to the multi-sort like Shift+click |
+| Alt+L | Open the filter popup and move the focus into it |
+| Alt+P | Cycle the pin: left, right, unpinned. The active cell follows its column |
+
+They match the physical key (`event.code`), because Option changes the typed
+character on macOS. A column that is not sortable or filterable leaves its key
+to the browser. When the popup closes, a focus inside it goes back to the grid.
+
+A core-only adapter fills `KeyEventData.code` and, when `KeyboardResult` carries
+`openFilterCol`, opens that column's popup: `openHeaderFilterFromKey` waits for
+the header to mount and focuses the popup, `openHeaderFilter` opens it, and
+`returnFocusFromFilter` runs before it closes.
+
+## Announcements
+
+Sort, filter and pin changes are read out through the grid's polite live region,
+whether they come from a pointer, a key, a custom control or the API. A sort or
+a filter is announced once its data has loaded, and a call that changes nothing
+is silent. Restoring columns with `columns.setState` is not announced.
+
+Every message is a label under `labels.announcements`:
+
+| Label | Default |
+|---|---|
+| `sortedAscending`, `sortedDescending` | `{column} sorted ascending` / `descending` |
+| `sortedAscendingPriority`, `sortedDescendingPriority` | `{column} sorted ascending, priority {priority}` / `descending` |
+| `sortRemoved` | `{column} removed from the sort` |
+| `sortCleared` | `Sort cleared` |
+| `filterApplied`, `filterCleared` | `Filter applied to {column}`, `Filter cleared from {column}` |
+| `pinnedLeft`, `pinnedRight`, `unpinned` | `{column} pinned left` / `pinned right` / `unpinned` |
+
+Left and right are physical: a custom `MeasurementHost` reports the direction
+through its optional `isRtl()`.
 
 ## Styling
 

@@ -94,6 +94,11 @@ Import `GridHeaderLabelComponent`, `GridHeaderPinComponent`,
 accessible name and its state. The grid does not append the sort arrows and
 the filter icon after a custom template: add the two components to keep them. See [Header controls](https://github.com/GioPat/gp-grid/blob/master/docs/features/header-controls.md) for icons, labels and accessibility.
 
+The controls are not tab stops. On the active cell's column, Alt+O sorts
+(Alt+Shift+O adds to the multi-sort), Alt+L opens the filter popup and Alt+P
+cycles the pin. Sort, filter and pin changes are announced to screen readers
+with `labels.announcements`.
+
 ## Dependency injection
 
 For components that want lifecycle-managed cleanup or testable seams, use `provideGridData` and `injectGridData`. They wire the same mutable data source through Angular's DI, mirroring `useGridData` in `@gp-grid/react` and `@gp-grid/vue`. The service implements `OnDestroy` and clears the data source automatically when the component is destroyed.

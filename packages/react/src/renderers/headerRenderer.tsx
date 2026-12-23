@@ -19,16 +19,8 @@ import type {
   ReactHeaderRendererParams,
   ReactHeaderRendererRegistry,
 } from "../types";
+import { openHeaderFilter } from "@gp-grid/core";
 import { createHeaderControls } from "./headerControls";
-
-const needsDistinctValues = (column: ColumnDefinition): boolean => {
-  const dataType = column.cellDataType;
-  return (
-    dataType === "text" ||
-    dataType === "boolean" ||
-    dataType === "object"
-  );
-};
 
 export interface RenderHeaderOptions<TData> {
   column: ColumnDefinition;
@@ -50,20 +42,6 @@ export interface RenderHeaderOptions<TData> {
   globalHeaderRenderer?: ReactHeaderRenderer;
 }
 
-const openFilterPopup = <TData,>(options: RenderHeaderOptions<TData>): void => {
-  const { column, colIndex, coreRef, containerRef } = options;
-  const headerCell = containerRef.current?.querySelector<HTMLElement>(
-    `[data-col-index="${colIndex}"]`,
-  );
-  if (headerCell === null || headerCell === undefined) return;
-  const { top, left, width, height } = headerCell.getBoundingClientRect();
-  coreRef.current?.sortFilter.openFilterPopup(
-    colIndex,
-    { top, left, width, height },
-    needsDistinctValues(column),
-  );
-};
-
 const headerParams = <TData,>(options: RenderHeaderOptions<TData>): ReactHeaderRendererParams => {
   const { column, sortable, filterable, coreRef } = options;
   const columnId = column.colId ?? column.field;
@@ -84,7 +62,7 @@ const headerParams = <TData,>(options: RenderHeaderOptions<TData>): ReactHeaderR
       coreRef.current?.columns.setPinned(columnId, pinned);
     },
     onFilterClick: () => {
-      if (filterable) openFilterPopup(options);
+      if (filterable) openHeaderFilter(coreRef.current, options.containerRef.current, options.colIndex);
     },
   };
   return { ...params, controls: createHeaderControls(params, options) };

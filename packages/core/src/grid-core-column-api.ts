@@ -5,6 +5,7 @@
 // inside the header-band applier, under the column-change guard while groups
 // are active.
 
+import type { ColumnAnnouncer } from "./grid-core-column-announcer";
 import type {
   ColumnDefinition,
   ColumnGroupChild,
@@ -100,6 +101,7 @@ export interface ColumnsControllerDeps<TData> extends ColumnSchemaDeps<TData> {
   isDestroyed: () => boolean;
   /** The header-band applier (D8), around every command that can change the band count. */
   applyBandChange: <T>(change: () => T) => T;
+  announcer: ColumnAnnouncer;
 }
 
 export class ColumnsController<TData> implements GridColumnsApi {
@@ -157,7 +159,7 @@ export class ColumnsController<TData> implements GridColumnsApi {
     const { result } = this.guard("pin", (admit) =>
       applyColumnPin(this.deps, columnId, pinned, admit),
     );
-    if (result.status === "applied") this.deps.config.onColumnPinned?.({ columnId, pinned });
+    if (result.status === "applied") this.reportPin(columnId, pinned);
     return result;
   }
 
@@ -226,11 +228,14 @@ export class ColumnsController<TData> implements GridColumnsApi {
     return this.deps.applyBandChange(() => guardColumnChange(this.deps, source, run));
   }
 
+  private reportPin(columnId: string, pinned: ColumnPin | null): void {
+    this.deps.announcer.pinChanged(columnId, pinned);
+    this.deps.config.onColumnPinned?.({ columnId, pinned });
+  }
+
   private reportMove(applied: ColumnOperationResult): void {
     const { config } = this.deps;
-    if (applied.pinChanged) {
-      config.onColumnPinned?.({ columnId: applied.columnId, pinned: applied.pinned ?? null });
-    }
+    if (applied.pinChanged) this.reportPin(applied.columnId, applied.pinned ?? null);
     config.onColumnMoved?.({
       columnId: applied.columnId,
       fromViewIndex: applied.fromViewIndex,

@@ -20,6 +20,9 @@ import {
   resolveGridIcons,
   resolveGridLabels,
   createDomMeasurementHost,
+  openHeaderFilter,
+  openHeaderFilterFromKey,
+  returnFocusFromFilter,
 } from "@gp-grid/core";
 import type { Component } from "vue";
 import type { AutoFitOptions, RowGrouping, RowGroupingRejection, RowGroupToggledEvent, RowId, RowResizedEvent, ColumnFilterModel, ColumnGroupChild, ColumnGroupLimits, ColumnSchemaError, ColumnLayoutMode, ColumnMovedEvent, ColumnPinnedEvent, ColumnResizedEvent, ColumnStateUpdate, DataSource, CellValueChangedEvent, CellWriteRejectedEvent, WriteCommittedEvent, FreezeRowsOptions, HistoryOptions, FrozenRowsState, GridIcon, GridIcons, GridLabelOverrides, HighlightingOptions, ColumnDefinition as CoreColumnDefinition, RowDragEndEvent, RowLoadingOptions } from "@gp-grid/core";
@@ -247,6 +250,9 @@ const {
   filterPopupOpen: computed(() => state.value.filterPopup?.isOpen ?? false),
   onBeforeProgrammaticScroll: () => touchScroll.stop(),
   scrollByWheel: (domDy) => touchScroll.scrollByWheel(domDy),
+  onOpenFilter: (colIndex) =>
+    openHeaderFilterFromKey(outerContainerRef.value, colIndex, () =>
+      openHeaderFilter(coreRef.value, outerContainerRef.value, colIndex)),
 });
 
 // Fill handle position, resolved by core geometry in rows-wrapper space.
@@ -294,6 +300,7 @@ function handleFilterApply(colId: string, filter: ColumnFilterModel | null): voi
 function handleFilterPopupClose(): void {
   const core = coreRef.value;
   if (core) {
+    returnFocusFromFilter(outerContainerRef.value);
     core.sortFilter.closeFilterPopup();
   }
 }

@@ -16,6 +16,9 @@ import {
   TouchScrollController,
   PendingScrollLatch,
   createDomMeasurementHost,
+  openHeaderFilter,
+  openHeaderFilterFromKey,
+  returnFocusFromFilter,
   isMutableDataSource,
   resolveGridLabels,
 } from "@gp-grid/core";
@@ -222,6 +225,9 @@ export function useGpGrid<TData = unknown>(
 ): UseGpGridResult<TData> {
   // Refs
   const containerRef = ref<HTMLDivElement | null>(null);
+  /** The header sits next to the scroll container, under the grid root. */
+  const gridRoot = (): HTMLElement | null =>
+    containerRef.value?.closest<HTMLElement>(".gp-grid-container") ?? containerRef.value;
   const coreRef = shallowRef<GridCore<TData> | null>(null);
   /** Inline direction, resampled on mount and on every container resize. */
   const rtlRef = ref(false);
@@ -284,6 +290,9 @@ export function useGpGrid<TData = unknown>(
       filterPopupOpen: computed(() => state.value.filterPopup?.isOpen ?? false),
       onBeforeProgrammaticScroll: () => touchScroll.stop(),
       scrollByWheel: (domDy) => touchScroll.scrollByWheel(domDy),
+      onOpenFilter: (colIndex) =>
+        openHeaderFilterFromKey(gridRoot(), colIndex, () =>
+          openHeaderFilter(coreRef.value, gridRoot(), colIndex)),
     },
   );
 
@@ -313,6 +322,7 @@ export function useGpGrid<TData = unknown>(
   const handleFilterPopupClose = (): void => {
     const core = coreRef.value;
     if (core) {
+      returnFocusFromFilter(gridRoot());
       core.sortFilter.closeFilterPopup();
     }
   };

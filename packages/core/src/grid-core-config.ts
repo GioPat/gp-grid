@@ -55,6 +55,10 @@ type DefaultedOption =
   | "labels"
   | "history";
 
+/** Direction of the rendered root; left to right without a DOM. */
+export const isRootRtl = (config: Pick<GridCoreConfig<unknown>, "measurementHost">): boolean =>
+  config.measurementHost?.isRtl?.() === true;
+
 /** `Invalid <path>: <value>`, the message of every rejected option. */
 const invalidOption = (path: string, value: unknown): RangeError =>
   new RangeError(`Invalid ${path}: ${value}`);

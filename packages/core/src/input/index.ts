@@ -9,6 +9,7 @@ export {
   applyGridResizeAction,
 } from "./resize-keys";
 export type { GridResizeAction } from "./resize-keys";
+export { cycleSortDirection } from "./header-keys";
 export { ColumnMoveDrag } from "./column-move-drag";
 export { RowDrag } from "./row-drag";
 export { SelectionDrag } from "./selection-drag";

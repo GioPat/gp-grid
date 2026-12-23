@@ -39,6 +39,8 @@ export interface UseInputHandlerOptions {
   onBeforeProgrammaticScroll?: () => void;
   /** Apply a dampened wheel delta keeping its fraction; false writes it directly. */
   scrollByWheel?: (domDy: number) => boolean;
+  /** Open and focus the filter popup a shortcut asked for. */
+  onOpenFilter: (colIndex: number) => void;
 }
 
 export interface UseInputHandlerResult {
@@ -432,6 +434,7 @@ export function useInputHandler<TData = unknown>(
         // Arrows are normalized here, not in core: selection is
         // direction-agnostic and the editor sees the physical key.
         key: normalizeHorizontalKey(e.key, readIsRtl(container)),
+        code: e.code,
         shiftKey: e.shiftKey,
         ctrlKey: e.ctrlKey,
         metaKey: e.metaKey,
@@ -453,6 +456,7 @@ export function useInputHandler<TData = unknown>(
       options.onBeforeProgrammaticScroll?.();
       scrollCellIntoView(core, container, result.scrollToCell.row, result.scrollToCell.col);
     }
+    if (result.openFilterCol !== undefined) options.onOpenFilter(result.openFilterCol);
   }
 
   function handlePaste(e: ClipboardEvent): void {

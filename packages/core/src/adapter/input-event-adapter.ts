@@ -203,6 +203,7 @@ export class InputEventAdapter<TData = unknown> {
     return core.input.handleKeyDown(
       {
         key: normalizeHorizontalKey(event.key, rtl),
+        code: event.code,
         shiftKey: event.shiftKey,
         ctrlKey: event.ctrlKey,
         metaKey: event.metaKey,

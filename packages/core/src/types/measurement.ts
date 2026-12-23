@@ -25,12 +25,14 @@ export interface ColumnMeasurement {
 }
 
 /**
- * Synchronous reads of rendered content. Both return `null` when there is
+ * Synchronous reads of rendered content. A measurement is `null` when there is
  * nothing to measure against: no root, or a root with a zero client size.
  */
 export interface MeasurementHost {
   measureRows(rowIndexes: readonly number[]): RowMeasurement | null;
   measureColumns(layoutIndexes: readonly number[]): ColumnMeasurement | null;
+  /** Whether the root lays out right to left; absent reads as left to right. */
+  isRtl?(): boolean;
 }
 
 /**

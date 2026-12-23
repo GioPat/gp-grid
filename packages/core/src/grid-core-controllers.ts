@@ -73,6 +73,7 @@ export const buildColumnControllers = <TData>(
     reloadAfterSchemaChange: deps.reloadAfterSchemaChange,
     isDestroyed,
     applyBandChange: (change) => header.applyBandChange(change),
+    announcer: managers.announcer,
   });
   return { header, columns };
 };

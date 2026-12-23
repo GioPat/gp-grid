@@ -32,13 +32,15 @@ export interface PointerEventData {
 export interface KeyEventData {
   /** Key value (e.g., 'Enter', 'ArrowUp', 'a') */
   key: string;
+  /** Physical key (e.g., 'KeyO'); the header shortcuts match on it and stay off without it. */
+  code?: string;
   /** Whether Shift key is pressed */
   shiftKey: boolean;
   /** Whether Ctrl key is pressed */
   ctrlKey: boolean;
   /** Whether Meta/Command key is pressed */
   metaKey: boolean;
-  /** Whether Alt/Option is pressed; Alt+Arrow resizes or moves, Alt+Enter fits (PRD 007). */
+  /** Whether Alt/Option is pressed; Alt+Arrow resizes or moves, Alt+Enter fits, Alt+O/L/P act on the header. */
   altKey?: boolean;
 }
 
@@ -110,6 +112,8 @@ export interface KeyboardResult {
   scrollToCell?: CellPosition;
   /** The key closed the editor: the wrapper focuses the grid container before the input unmounts. */
   focusContainer?: boolean;
+  /** Layout index of the column whose filter popup the wrapper opens and focuses. */
+  openFilterCol?: number;
 }
 
 /** Result from drag move handler */

@@ -44,6 +44,7 @@ import type {
   FitStatus,
   FreezeRowsOptions,
   FrozenRowsState,
+  GridAnnouncementLabels,
   GridColumnSchemaErrorLabels,
   GridHeaderApi,
   GridIcon,
@@ -161,6 +162,7 @@ const personGroup: ColumnGroupDefinition = {
 const columnGroups: ColumnGroupChild[] = [personGroup];
 const groupLimits: ColumnGroupLimits = { maxDepth: 64, maxNodes: 100_000, maxFragments: 100_000 };
 const autoFit: AutoFitOptions = { maxColumnWidth: 600, minRowHeight: 32, maxRowHeight: 320 };
+const announcementLabels: Partial<GridAnnouncementLabels> = { sortedAscending: "{column} ascending" };
 const schemaErrorLabels: Partial<GridColumnSchemaErrorLabels> = { missingLeaf: 'Column "{id}" is missing' };
 const pinIcon: GridIcon = defaultPinIcon;
 const icons: Partial<GridIcons> = { filter: pinIcon, sortAscending: pinIcon };
@@ -172,6 +174,7 @@ const freezeRows: FreezeRowsOptions = { count: 3, maxCount: 100, minSuffixHeight
 const labelOverrides: GridLabelOverrides = {
   frozenRowsLimited: "{effective} of {requested} rows frozen",
   columnSchemaErrors: schemaErrorLabels,
+  announcements: announcementLabels,
   rowGroups: { label: "{value}: {count}", loadFailed: "Loading failed" },
 };
 // Row grouping (PRD 008): dimensions, measures, a custom aggregator and a total row.

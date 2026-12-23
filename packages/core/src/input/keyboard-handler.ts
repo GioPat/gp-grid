@@ -3,6 +3,7 @@ import type { CellPosition } from "../types/basic";
 import type { KeyEventData, KeyboardResult } from "../types/input";
 import type { RowGroupResult } from "../types/row-groups";
 import type { Direction } from "../selection";
+import { headerKeyKind, resolveHeaderKey, type HeaderKeyAction } from "./header-keys";
 import { applyGridResizeAction, resolveGridResizeKey } from "./resize-keys";
 import type { RowResizeCommands } from "./row-resize-drag";
 
@@ -18,6 +19,7 @@ type EditingCell = { row: number; col: number } | null;
 /** Commands a gesture runs past the public API; only a gesture fires `onRowGroupToggled`. */
 export interface InputCommands extends RowResizeCommands {
   toggleGroupAt(viewIndex: number): RowGroupResult;
+  isRtl(): boolean;
 }
 
 export const isGroupRow = <TData>(core: GridCore<TData>, row: number): boolean =>
@@ -63,6 +65,11 @@ export class KeyboardHandler<TData = unknown> {
     // With an editor open, Alt+Enter commits like Enter.
     const resizeKey = event.altKey === true && editingCell === null && isResizeKey(event.key);
     if (resizeKey) return this.resizeFromKey(event, activeCell);
+    const headerKey = editingCell === null ? headerKeyKind(event) : null;
+    if (headerKey !== null) {
+      const options = { shiftKey: event.shiftKey, rtl: this.commands.isRtl() };
+      return this.applyHeaderKey(resolveHeaderKey(this.core, headerKey, activeCell, options));
+    }
     if (this.toggleGroup(event.key, activeCell, editingCell)) return { preventDefault: true };
 
     const direction = ARROW_DIRECTIONS.get(event.key);
@@ -84,6 +91,22 @@ export class KeyboardHandler<TData = unknown> {
       return { preventDefault: true, scrollToCell: this.core.selection.getActiveCell() ?? undefined };
     }
     return { preventDefault: true };
+  }
+
+  /** A pin moves the column, so the active cell is scrolled back into view. */
+  private applyHeaderKey(action: HeaderKeyAction | null): KeyboardResult {
+    if (action === null) return { preventDefault: false };
+    const { columns, selection, sortFilter } = this.core;
+    if (action.kind === "sort") {
+      void sortFilter.setSort(action.columnId, action.direction, action.addToExisting);
+      return { preventDefault: true };
+    }
+    if (action.kind === "filter") {
+      const scrollToCell = selection.getActiveCell() ?? undefined;
+      return { preventDefault: true, scrollToCell, openFilterCol: action.colIndex };
+    }
+    columns.setPinned(action.columnId, action.pinned);
+    return { preventDefault: true, scrollToCell: selection.getActiveCell() ?? undefined };
   }
 
   /** Enter and Space on a group row toggle it instead of opening an editor. */
