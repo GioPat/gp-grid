@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.3.0](https://github.com/GioPat/gp-grid/compare/gp-grid-v1.2.0...gp-grid-v1.3.0) (2026-12-24)
+
+
+### ✨ Features
+
+* **header-controls:** Alt+O, Alt+L and Alt+P sort, filter and pin the active column, and the changes are announced ([59fb32b](https://github.com/GioPat/gp-grid/commit/59fb32b4900f788293fefd8e47f790c2fd293741))
+* **header-controls:** Angular header templates own the whole cell; gp-grid-header-sort and gp-grid-header-filter keep the arrows and the filter ([6240a27](https://github.com/GioPat/gp-grid/commit/6240a27966b5c5502f331a14cd413579dafeac46))
+* **header-controls:** built-in controls for custom header renderers, icons option and aria-sort on the columnheader ([abdbd4e](https://github.com/GioPat/gp-grid/commit/abdbd4eba4746d9f5d305105abd6a81fbdf4b35c))
+
+
+### 🐛 Bug Fixes
+
+* **announcements:** keep the live region mounted so screen readers read every message ([aca6d53](https://github.com/GioPat/gp-grid/commit/aca6d53a277746cbefd2beaa3e0da45e0e6b2702))
+* **header-controls:** keep application button styles off the filter control ([88464a6](https://github.com/GioPat/gp-grid/commit/88464a689eea8e5b2b73b1fee2fe7cc593d6740d))
+
+
+### 📝 Documentation
+
+* **skill:** announcement id and the always-mounted live region ([568a710](https://github.com/GioPat/gp-grid/commit/568a710ee5097c2ecd1ad8d2faa09bfa82e99fd0))
+* **skill:** header controls, icons and the Angular control components ([dd70546](https://github.com/GioPat/gp-grid/commit/dd7054656f2a849eec72445996797bf55b5cb565))
+* **skill:** header shortcuts and announcement labels ([e1773c1](https://github.com/GioPat/gp-grid/commit/e1773c17cfc2e01600b42bd3e1793b8d75b41f4c))
+
 ## [1.2.0](https://github.com/GioPat/gp-grid/compare/gp-grid-v1.1.2...gp-grid-v1.2.0) (2026-11-07)
 
 
