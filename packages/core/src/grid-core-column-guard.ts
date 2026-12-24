@@ -82,12 +82,7 @@ export const rejectColumnChange = (
   fault: ColumnSchemaFault,
 ): ColumnSchemaResult => {
   const error = toColumnSchemaError(fault, source, deps.config.labels);
-  const revision = deps.getGeometry().revision;
-  deps.batcher.emit({
-    type: "SET_ANNOUNCEMENT",
-    announcement: { message: error.message, revision },
-    revision,
-  });
+  deps.batcher.announce(error.message, deps.getGeometry().revision);
   deps.config.onColumnSchemaRejected?.(error);
   return { status: "rejected", error };
 };

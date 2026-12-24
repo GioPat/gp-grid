@@ -759,17 +759,12 @@ export function Grid<TData = unknown>(
         rowGroups={rowGroupCells}
       />
 
-      {/* C13 live region: the revision key remounts it so each message is read once. */}
-      {state.announcement !== null && (
-        <div
-          key={state.announcement.revision}
-          className="gp-grid-visually-hidden"
-          role="status"
-          aria-live="polite"
-        >
-          {state.announcement.message}
-        </div>
-      )}
+      {/* C13 live region: always mounted, since screen readers can miss one inserted with its text. */}
+      <div className="gp-grid-visually-hidden" role="status" aria-live="polite">
+        {state.announcement !== null && (
+          <span key={state.announcement.id}>{state.announcement.message}</span>
+        )}
+      </div>
 
       {/* Loading overlay - positioned outside scrollable area to avoid Firefox sticky issues */}
       {state.isLoading && (

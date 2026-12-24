@@ -80,13 +80,12 @@ export const GP_GRID_TEMPLATE = `
         (rowResizePointerDown)="onRowResizePointerDown($event)"
         (resizeDoubleClick)="onResizeDoubleClick($event)"
       />
-      <!-- C13 live region: the track key remounts it so each message is read once. -->
-      @for (announcement of vm.announcements(); track announcement.revision) {
-        <div
-          class="gp-grid-visually-hidden"
-          role="status"
-          aria-live="polite">{{ announcement.message }}</div>
-      }
+      <!-- C13 live region: always mounted, since screen readers can miss one inserted with its text. -->
+      <div class="gp-grid-visually-hidden" role="status" aria-live="polite">
+        @for (announcement of vm.announcements(); track announcement.id) {
+          <span>{{ announcement.message }}</span>
+        }
+      </div>
       <gp-grid-overlays
         [filterPopup]="vm.filterPopup()"
         [labels]="resolvedLabels()"

@@ -70,7 +70,7 @@ describe("createInitialState — seeded first render", () => {
       suffixViewportHeight: 256,
       frozen: { requestedCount: 2, effectiveCount: 2, limit: null },
     };
-    const announcement = { message: "2 of 2 rows frozen", revision: 7 };
+    const announcement = { id: 1, message: "2 of 2 rows frozen", revision: 7 };
     const state = {
       ...seeded,
       ...applyInstruction(

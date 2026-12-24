@@ -530,7 +530,7 @@ describe("GridCore — the public freezeRows option", () => {
       { requestedCount: 3, effectiveCount: 0, limit: "viewport" },
     ]);
     expect(announcementsOf([batch])).toEqual([
-      { message: "0 of 3 rows frozen", revision: expect.any(Number) },
+      { message: "0 of 3 rows frozen", id: expect.any(Number), revision: expect.any(Number) },
     ]);
     expect(new Set(revisionsOf(batch)).size).toBe(1);
 
@@ -542,7 +542,7 @@ describe("GridCore — the public freezeRows option", () => {
       limit: null,
     });
     expect(announcementsOf([frozen.batches.at(-1)!])).toEqual([
-      { message: "3 of 3 rows frozen", revision: expect.any(Number) },
+      { message: "3 of 3 rows frozen", id: expect.any(Number), revision: expect.any(Number) },
     ]);
     expect(frozen.grid.geometry.getRowRegions().frozenCount).toBe(3);
   });

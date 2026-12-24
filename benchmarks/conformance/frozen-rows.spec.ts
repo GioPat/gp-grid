@@ -258,11 +258,11 @@ test("qualifies the band's ARIA surface and ships no freeze control", async ({ p
     .toEqual(columnsOf(suffix[0]!.rowIndex - headerRows - 1));
 
   const live = page.locator('.gp-grid-visually-hidden[role="status"][aria-live="polite"]');
-  await expect(live, "an unlimited prefix announces nothing").toHaveCount(0);
+  await expect(live, "one polite live region").toHaveCount(1);
+  await expect(live, "an unlimited prefix announces nothing").toHaveText("");
 
   await page.getByTestId("toggle-host-height").click();
   await expect.poll(async () => (await rowRegions(page))?.frozenCount ?? 0).toBe(1);
-  await expect(live, "one polite live region").toHaveCount(1);
   await expect(live, "the limited count updates the live region")
     .toHaveText(`1 of ${FROZEN_COUNT} rows frozen`);
 

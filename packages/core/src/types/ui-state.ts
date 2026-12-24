@@ -105,6 +105,8 @@ export interface InitialStateArgs {
 
 /** Live-region text the core decided to announce (C13). */
 export interface GridAnnouncement {
+  /** New for every message, so a repeated text is read again. */
+  id: number;
   message: string;
   revision: number;
 }

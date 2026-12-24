@@ -117,3 +117,22 @@ test("Alt+P starts from the physical left in RTL too", async ({ page }, testInfo
   await expectAnnounced(page, "Name pinned left");
   expect(pageErrors).toEqual([]);
 });
+
+test("the live region stays mounted and each message replaces its content", async ({ page }, testInfo) => {
+  const pageErrors = await openFixture(page, testInfo.project.name);
+  const live = page.locator('.gp-grid-container [role="status"]');
+  await expect(live).toHaveCount(1);
+  await expect(live).toHaveText("");
+  const region = await live.elementHandle();
+  await cell(page, 0, NAME).click();
+
+  await page.keyboard.press("Alt+KeyO");
+  await expectAnnounced(page, "Name sorted ascending");
+  const message = await live.locator("span").elementHandle();
+  await page.keyboard.press("Alt+KeyO");
+  await expectAnnounced(page, "Name sorted descending");
+
+  expect(await region?.evaluate((node) => node.isConnected)).toBe(true);
+  expect(await message?.evaluate((node) => node.isConnected)).toBe(false);
+  expect(pageErrors).toEqual([]);
+});
