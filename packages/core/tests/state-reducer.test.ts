@@ -595,7 +595,7 @@ describe("applyInstruction", () => {
     });
 
     it("SET_ANNOUNCEMENT publishes the message and its clear", () => {
-      const announcement = { message: "3 of 5 rows frozen", revision: 11 };
+      const announcement = { id: 1, message: "3 of 5 rows frozen", revision: 11 };
       expect(applyInstruction<Row>(
         { type: "SET_ANNOUNCEMENT", announcement, revision: 11 },
         slots,

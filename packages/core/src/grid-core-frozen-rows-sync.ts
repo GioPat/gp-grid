@@ -41,11 +41,7 @@ export class FrozenRowsSync {
     onFrozenRowsChanged?.(regions.frozen);
     this.lastPublished = regions.frozen;
     if (previous.limit === regions.frozen.limit) return;
-    batcher.emit({
-      type: "SET_ANNOUNCEMENT",
-      announcement: { message: this.limitedMessage(regions.frozen), revision },
-      revision,
-    });
+    batcher.announce(this.limitedMessage(regions.frozen), revision);
   }
 
   private limitedMessage(frozen: FrozenRowsState): string {

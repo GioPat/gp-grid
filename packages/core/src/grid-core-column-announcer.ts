@@ -61,7 +61,6 @@ export class ColumnAnnouncer {
       ...params,
       column: definition?.headerName ?? definition?.field ?? columnId,
     });
-    const revision = this.deps.getRevision();
-    this.deps.batcher.emit({ type: "SET_ANNOUNCEMENT", announcement: { message, revision }, revision });
+    this.deps.batcher.announce(message, this.deps.getRevision());
   }
 }

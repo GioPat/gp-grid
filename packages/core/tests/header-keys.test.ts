@@ -37,6 +37,14 @@ const setup = async (options: Partial<GridCoreOptions<Row>> = {}, rtl = false) =
       }
     }
   });
+  const announcedIds: number[] = [];
+  grid.onBatchInstruction((batch: GridInstruction[]) => {
+    for (const instruction of batch) {
+      if (instruction.type === "SET_ANNOUNCEMENT" && instruction.announcement !== null) {
+        announcedIds.push(instruction.announcement.id);
+      }
+    }
+  });
   const press = (code: string, event: Partial<KeyEventData> = {}) =>
     grid.input.handleKeyDown(
       { key: "ø", code, altKey: true, shiftKey: false, ctrlKey: false, metaKey: false, ...event },
@@ -49,7 +57,7 @@ const setup = async (options: Partial<GridCoreOptions<Row>> = {}, rtl = false) =
   };
   const pinOf = (columnId: string) =>
     grid.columns.getState().find((state) => state.columnId === columnId)?.pinned;
-  return { grid, messages, press, settled, pinOf };
+  return { grid, messages, announcedIds, press, settled, pinOf };
 };
 
 describe("sort key", () => {
@@ -153,5 +161,13 @@ describe("announcements", () => {
     await grid.sortFilter.setFilter("b", "x");
     await grid.sortFilter.setFilter("b", null);
     expect(messages).toEqual(["Filtro su City", "Filter cleared from City"]);
+  });
+
+  it("gives a repeated message a new id, so it is read again", async () => {
+    const { grid, messages, announcedIds } = await setup();
+    await grid.sortFilter.setFilter("b", "x");
+    await grid.sortFilter.setFilter("b", "y");
+    expect(messages).toEqual(["Filter applied to City", "Filter applied to City"]);
+    expect(new Set(announcedIds).size).toBe(2);
   });
 });

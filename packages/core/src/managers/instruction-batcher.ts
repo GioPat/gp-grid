@@ -10,6 +10,7 @@ export class InstructionBatcher {
   private buffer: GridInstruction[] | null = null;
   // Open start() calls; only the outermost flush() delivers the batch.
   private depth = 0;
+  private announcementId = 0;
 
   /**
    * Subscribe to batched instructions. Returns an unsubscribe function.
@@ -76,6 +77,16 @@ export class InstructionBatcher {
       return;
     }
     this.notify(instructions);
+  }
+
+  /** Publish a live-region message at the geometry `revision` it belongs to. */
+  announce(message: string, revision: number): void {
+    this.announcementId += 1;
+    this.emit({
+      type: "SET_ANNOUNCEMENT",
+      announcement: { id: this.announcementId, message, revision },
+      revision,
+    });
   }
 
   clearListeners(): void {

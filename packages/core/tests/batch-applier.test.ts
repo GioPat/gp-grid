@@ -347,7 +347,7 @@ describe("applyBatchInstructions — columns, layout and filter popup", () => {
       suffixViewportHeight: 224,
       frozen: { requestedCount: 3, effectiveCount: 3, limit: null },
     };
-    const announcement = { message: "3 of 3 rows frozen", revision: 6 };
+    const announcement = { id: 1, message: "3 of 3 rows frozen", revision: 6 };
     const { setters } = apply([
       { type: "SET_ROW_REGIONS", regions: rowRegions, revision: 6 },
       { type: "SET_ANNOUNCEMENT", announcement, revision: 6 },

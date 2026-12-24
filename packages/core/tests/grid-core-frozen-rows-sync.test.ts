@@ -105,7 +105,7 @@ describe("FrozenRowsSync", () => {
 
     sync.publish(layout(2, "viewport"), 12);
     expect(typesOf(batches).at(-1)).toBe("SET_ANNOUNCEMENT");
-    expect(announcementOf(batches)).toEqual({ message: "2 of 3 rows frozen", revision: 12 });
+    expect(announcementOf(batches)).toMatchObject({ message: "2 of 3 rows frozen", revision: 12 });
   });
 
   it("stays silent when the count changes under the same limit", () => {
@@ -137,7 +137,7 @@ describe("FrozenRowsSync", () => {
       "SET_ANNOUNCEMENT",
       "SET_ROW_REGIONS",
     ]);
-    expect(announcementOf(batches)).toEqual({ message: "3 of 3 rows frozen", revision: 5 });
+    expect(announcementOf(batches)).toMatchObject({ message: "3 of 3 rows frozen", revision: 5 });
   });
 
   it("fires once per change, not per revision or per equal-state layout", () => {
@@ -178,7 +178,7 @@ describe("FrozenRowsSync", () => {
 
     sync.publish(layout(1, "cache"), 9);
 
-    expect(announcementOf(batches)).toEqual({
+    expect(announcementOf(batches)).toMatchObject({
       message: "1 von 3 Zeilen fixiert",
       revision: 9,
     });
@@ -240,7 +240,7 @@ describe("FrozenRowsSync — manager wiring", () => {
     expect(changed).toHaveLength(1);
 
     grid.setFrozenRowsRequest({ requestedCount: 3, maxCount: 2 });
-    expect(announcementOf(batches)).toEqual({
+    expect(announcementOf(batches)).toMatchObject({
       message: "2/3",
       revision: expect.any(Number),
     });

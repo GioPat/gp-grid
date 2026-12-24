@@ -263,14 +263,8 @@ defineExpose({ bodyRef });
     </div>
   </div>
 
-  <!-- C13 live region: the revision key remounts it so each message is read once. -->
-  <div
-    v-if="props.announcement !== null"
-    :key="props.announcement.revision"
-    class="gp-grid-visually-hidden"
-    role="status"
-    aria-live="polite"
-  >
-    {{ props.announcement.message }}
+  <!-- C13 live region: always mounted, since screen readers can miss one inserted with its text. -->
+  <div class="gp-grid-visually-hidden" role="status" aria-live="polite">
+    <span v-if="props.announcement !== null" :key="props.announcement.id">{{ props.announcement.message }}</span>
   </div>
 </template>

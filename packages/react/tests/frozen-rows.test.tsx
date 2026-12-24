@@ -313,11 +313,11 @@ describe("frozen rows", () => {
     const gridRef = await renderGrid();
     const liveRegion = (): HTMLElement | null => document.querySelector<HTMLElement>('[role="status"]');
 
-    expect(liveRegion()).toBeNull();
+    expect(liveRegion()?.textContent).toBe("");
 
     // Unlimited: nothing to announce.
     await freeze(gridRef);
-    expect(liveRegion()).toBeNull();
+    expect(liveRegion()?.textContent).toBe("");
 
     // A 64 px body cannot admit row 0 plus the 64 px minimum suffix.
     await stubBodyHeight(64);
@@ -336,7 +336,7 @@ describe("frozen rows", () => {
 
     expect(frozenBlock()).toBeNull();
     expect(frozenPins()).toBeNull();
-    expect(document.querySelector('[role="status"]')).toBeNull();
+    expect(document.querySelector('[role="status"]')?.textContent).toBe("");
 
     const wrapper = suffixWrapper();
     const suffixRows = Array.from(wrapper.querySelectorAll<HTMLElement>(".gp-grid-row"));

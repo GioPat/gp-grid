@@ -102,8 +102,9 @@ label needs only that key. The core formats the text and publishes it with
 `SET_ANNOUNCEMENT` on every `limit` change — including the return to `null` —
 in the same batch as the region layout. Each wrapper renders one visually
 hidden `role="status" aria-live="polite"` region backed by the core's
-`:where(.gp-grid-visually-hidden)` rule, keyed by the announcement revision so
-each message is read once.
+`:where(.gp-grid-visually-hidden)` rule. The region is always mounted and only
+its content changes, keyed by the announcement `id`, so a repeated message is
+read again.
 
 ## Paging
 

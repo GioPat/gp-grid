@@ -835,7 +835,7 @@ describe("Grid", () => {
       });
       expect(document.querySelector(".gp-grid-frozen-rows")).toBeNull();
       expect(document.querySelector(".gp-grid-frozen-pins")).toBeNull();
-      expect(document.querySelector('[role="status"]')).toBeNull();
+      expect(document.querySelector('[role="status"]')?.textContent).toBe("");
     });
   });
 });

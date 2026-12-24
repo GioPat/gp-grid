@@ -315,7 +315,7 @@ export interface SetHeaderBandsInstruction {
   revision: number;
 }
 
-/** Live-region announcement (C13). Inert until the label ships in 2c. */
+/** Live-region announcement (C13). */
 export interface SetAnnouncementInstruction {
   type: "SET_ANNOUNCEMENT";
   announcement: GridAnnouncement | null;
