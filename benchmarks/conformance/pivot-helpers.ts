@@ -83,6 +83,8 @@ export const pivotFixtureSource = (framework: string, file: string): string => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../playgrounds");
   const folders: Record<string, string> = {
     react: "vite-react/src",
+    // The Preact playground renders the React playground's sources.
+    preact: "vite-react/src",
     vue: "vite-vue/src",
     angular: "angular/src/app",
   };
