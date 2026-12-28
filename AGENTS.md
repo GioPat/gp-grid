@@ -13,7 +13,7 @@ The packages are available under the `packages` folder, in particular:
 
 gp-grid comes with a skill available under the `.claude` subfolder.
 
-The repo contains also playgrounds that are used to smoke and quick test features and are available under `playgrounds`.
+The repo contains also playgrounds that are used to smoke and quick test features and are available under `playgrounds`. `playgrounds/vite-preact` has no app code of its own: it renders the `vite-react` sources (`App`, `ConformanceApp`) through `preact/compat`, so Preact support of `@gp-grid/react` is covered by the same conformance suite. Changes to those sources must keep working under Preact (`pnpm dev:preact`).
 
 `benchmarks/` holds the performance benchmarks (`tests/`), the cross-framework conformance suite (`conformance/`) and the feature demos (`demo/`). The demos are short Playwright recordings of the React playground, one per feature, that the external `gridcast` tool cuts into release videos; see Demos below.
 
@@ -26,7 +26,7 @@ See `package.json`
 Bundlers: `tsdown` (rolldown) for `core`, `react` and `vue`, configured in each package's `tsdown.config.ts`; `ng-packagr` for `angular`, followed by `scripts/postbuild.mjs`. Build `core` first: the wrappers copy `../core/dist/styles.css` at build time.
 
 - **Two profiles.** `build` is the dev profile (readable output, sourcemaps) used by `pnpm dev*`, `build:packages` and the test workflow. `build:production` (`--minify --treeshake`, `.d.ts`, no sourcemaps) is what the release workflow publishes. A local `dist/` is therefore unminified by default: judge bundle size and minification against `build:production` output or the published npm tarball.
-- **Core stays external in the wrappers.** `@gp-grid/core` is a runtime `dependency` of react/vue/angular, so the bundlers keep it as `import ... from "@gp-grid/core"` instead of inlining it; a wrapper bundle contains only wrapper code. `react`, `react-dom` and `vue` are peer dependencies and external as well.
+- **Core stays external in the wrappers.** `@gp-grid/core` is a runtime `dependency` of react/vue/angular, so the bundlers keep it as `import ... from "@gp-grid/core"` instead of inlining it; a wrapper bundle contains only wrapper code. `react` and `vue` are peer dependencies and external as well.
 - **Type-checking reads core sources.** `tsc --noEmit` in react/vue/angular resolves `@gp-grid/core` to `../core/src` through `paths`, so a core API change is checked against the wrappers without rebuilding core. Run it in all three after touching core's public API.
 - **Publishing.** npm ships `dist/` (angular: `dist/angular`). JSR ships core's `src/` unbundled (`jsr.json` exports `./src/index.ts`), so everything reachable from `src/index.ts` must be plain TypeScript that resolves without a bundler: CSS lives in `.css` files outside the module graph and generated code is a real file on disk (see Build artifacts).
 

@@ -26,6 +26,8 @@ export default defineConfig({
     { name: "react", use: { ...browser, baseURL: "http://127.0.0.1:5200" } },
     { name: "vue", use: { ...browser, baseURL: "http://127.0.0.1:5201" } },
     { name: "angular", use: { ...browser, baseURL: "http://127.0.0.1:5202" } },
+    // @gp-grid/react rendered by Preact through preact/compat.
+    { name: "preact", use: { ...browser, baseURL: "http://127.0.0.1:5203" } },
   ],
   webServer: {
     command: "node scripts/conformance-server.mjs",

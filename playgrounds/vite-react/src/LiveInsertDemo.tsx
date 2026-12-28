@@ -181,7 +181,7 @@ export function LiveInsertDemo() {
             type="number"
             value={batchSize}
             onChange={(e) =>
-              setBatchSize(Math.max(1, parseInt(e.target.value) || 1))
+              setBatchSize(Math.max(1, parseInt(e.currentTarget.value) || 1))
             }
             style={{
               width: "60px",
@@ -214,7 +214,7 @@ export function LiveInsertDemo() {
             type="number"
             value={streamInterval}
             onChange={(e) =>
-              setStreamInterval(Math.max(10, parseInt(e.target.value) || 100))
+              setStreamInterval(Math.max(10, parseInt(e.currentTarget.value) || 100))
             }
             disabled={isStreaming}
             style={{

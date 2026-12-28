@@ -55,6 +55,50 @@ Use `npm`, `yarn` or `pnpm`
 pnpm add @gp-grid/react
 ```
 
+### Preact
+
+`@gp-grid/react` runs on Preact through `preact/compat`.
+
+Install Preact and satisfy the `react` peer dependency with the compat layer, so that React itself is never installed:
+
+```bash
+pnpm add @gp-grid/react preact react@npm:@preact/compat
+```
+
+With Vite, [`@preact/preset-vite`](https://github.com/preactjs/preset-vite) already aliases React to Preact. With other bundlers, add the aliases yourself:
+
+```js
+// webpack `resolve.alias`, `@rollup/plugin-alias`, esbuild `alias`, ...
+{
+  "react": "preact/compat",
+  "react-dom": "preact/compat",
+  "react/jsx-runtime": "preact/jsx-runtime",
+}
+```
+
+For TypeScript, resolve the React types to `preact/compat`:
+
+```jsonc
+// tsconfig.json
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "skipLibCheck": true,
+    "paths": {
+      "react": ["./node_modules/preact/compat/"],
+      "react/jsx-runtime": ["./node_modules/preact/jsx-runtime"]
+    }
+  }
+}
+```
+
+#### Differences from React
+
+- **Types:** Preact types `event.target` as a plain `EventTarget`, so read input values from `event.currentTarget` in custom editors and filters.
+- **Open editors:** when a column moves between the pinned and center regions, for example because the grid gets narrower, an editor open in it commits and closes in Chromium browsers. React keeps it open.
+- **Several grids on a page:** render them in one Preact root. Separate `render()` calls repeat the header ids that ARIA attributes refer to.
+
 ## Quick Start
 
 ```tsx

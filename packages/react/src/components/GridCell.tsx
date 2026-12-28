@@ -23,6 +23,7 @@ import {
 import { renderCell } from "../renderers/cellRenderer";
 import { renderEditCell } from "../renderers/editRenderer";
 import type { ReactCellRenderer, ReactEditRenderer } from "../types";
+import { focusAutoFocusField } from "../utils/focus";
 import { ResizeHandle } from "./ResizeHandle";
 import type { ResizeHandleActions } from "./ResizeHandle";
 import { GroupLabelCell } from "./GroupLabelCell";
@@ -188,6 +189,7 @@ export const GridCell = <TData = unknown>(
 
   return (
     <div
+      ref={isEditing ? focusAutoFocusField : undefined}
       className={cellClasses}
       role="gridcell"
       aria-colindex={displayedIndex + 1}

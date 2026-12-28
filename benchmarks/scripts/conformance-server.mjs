@@ -8,6 +8,7 @@ const fixtures = [
   { port: 5200, root: path.join(repositoryRoot, "playgrounds/vite-react/dist") },
   { port: 5201, root: path.join(repositoryRoot, "playgrounds/vite-vue/dist") },
   { port: 5202, root: path.join(repositoryRoot, "playgrounds/angular/dist/conformance-angular/browser") },
+  { port: 5203, root: path.join(repositoryRoot, "playgrounds/vite-preact/dist") },
 ];
 const contentTypes = new Map([
   [".css", "text/css; charset=utf-8"],

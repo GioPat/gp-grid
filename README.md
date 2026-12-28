@@ -79,7 +79,7 @@ Data fetching is abstracted through a `DataSource` interface, supporting both:
 | Package                                         | Description                                                                                              |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | [**@gp-grid/core**](./packages/core/README.md)   | Framework-agnostic core library with virtual scrolling, data sources, and instruction-based architecture |
-| [**@gp-grid/react**](./packages/react/README.md) | Official React implementation with full feature support                                                  |
+| [**@gp-grid/react**](./packages/react/README.md) | Official React implementation with full feature support; also runs on [Preact](./packages/react/README.md#preact) through `preact/compat` |
 | [**@gp-grid/vue**](./packages/vue/README.md)     | Official Vue3 implementation with full feature support                                                   |
 | [**@gp-grid/angular**](./packages/angular/README.md)     | Official Angular implementation with full feature support                                                   |
 
@@ -129,9 +129,10 @@ pnpm install            # also generates packages/core/src/sorting/sort-worker-c
 pnpm build:packages     # builds core + wrappers (dev build: readable, with sourcemaps)
 pnpm test               # vitest across the workspace
 pnpm dev                # build core + react, then start the React playground
+pnpm dev:preact         # the same playground rendered by Preact through preact/compat
 pnpm bench:candidate    # production candidate: render, scroll, sort/filter, memory
 pnpm bench:candidate:wide # production candidate: 1k/10k-column workloads
-pnpm test:conformance   # shared React/Vue/Angular browser scenarios
+pnpm test:conformance   # shared React/Preact/Vue/Angular browser scenarios
 pnpm test:ssr           # core import and native wrapper SSR smoke tests
 ```
 

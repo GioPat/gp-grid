@@ -295,7 +295,8 @@ interface EventCounts {
 const createEventCounts = (): EventCounts =>
   ({ resized: 0, moved: 0, dragged: 0, pinned: 0, rowResized: 0 });
 
-export const ConformanceApp = (): React.ReactNode => {
+// `framework` lets the Preact playground reuse this fixture through preact/compat.
+export const ConformanceApp = ({ framework = "react" }: { framework?: string }): React.ReactNode => {
   const [rows, setRows] = useState(createRows);
   const [columns, setColumns] = useState(createColumns);
   const [columnarColumns, setColumnarColumns] = useState(createColumnarColumns);
@@ -823,7 +824,7 @@ const hideColumn = useCallback(() => {
   );
 
   return (
-    <main data-conformance-framework="react">
+    <main data-conformance-framework={framework}>
       <div className="cf-controls">
         <section className="cf-group">
           <h2>Session</h2>

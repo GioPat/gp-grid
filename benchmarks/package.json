@@ -28,7 +28,7 @@
     "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
     "typecheck:consumers": "node ./node_modules/typescript/bin/tsc --noEmit -p consumers/tsconfig.json",
     "test:artifacts": "node --test scripts/artifact-resolution.test.js",
-    "build:conformance": "pnpm --filter vite-react exec vite build && pnpm --filter vite-vue exec vite build && pnpm --filter playground-angular exec ng build conformance-angular --configuration production",
+    "build:conformance": "pnpm --filter vite-react exec vite build && pnpm --filter vite-preact exec vite build && pnpm --filter vite-vue exec vite build && pnpm --filter playground-angular exec ng build conformance-angular --configuration production",
     "test:conformance": "pnpm build:conformance && cross-env BENCH_SOURCE=candidate playwright test --config playwright.conformance.config.ts",
     "bench:start": "node scripts/start-run.js",
     "bench:candidate": "cross-env BENCH_SOURCE=candidate BENCH_GRID=gp-grid pnpm bench:start && cross-env BENCH_SOURCE=candidate BENCH_GRID=gp-grid playwright test initial-render scroll-performance sort-filter memory-usage --grep gp-grid && cross-env BENCH_SOURCE=candidate pnpm bench:report",
