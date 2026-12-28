@@ -25,7 +25,7 @@ const SearchFilterContent = ({ apply, close, currentFilter, labels }: FilterRend
         placeholder={labels.searchPlaceholder}
         value={text}
         autoFocus
-        onChange={(event) => setText(event.target.value)}
+        onChange={(event) => setText(event.currentTarget.value)}
         onKeyDown={(event) => event.key === "Enter" && apply(containsFilter(text))}
       />
       <div className="gp-grid-filter-buttons">

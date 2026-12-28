@@ -843,7 +843,7 @@ function MainDemo() {
         <input
           type="number"
           value={rowIdToUpdate}
-          onChange={(e) => setRowIdToUpdate(Number(e.target.value))}
+          onChange={(e) => setRowIdToUpdate(Number(e.currentTarget.value))}
           min={1}
           max={1500000}
           style={{
@@ -877,7 +877,16 @@ function MainDemo() {
   );
 }
 
-function App() {
+/** The framework credited in the header. The Preact playground (../vite-preact) passes its own. */
+export interface PlaygroundBrand {
+  name: string;
+  url: string;
+  logo: string;
+}
+
+const REACT_BRAND: PlaygroundBrand = { name: "React", url: "https://react.dev", logo: reactLogo };
+
+function App({ brand = REACT_BRAND }: { brand?: PlaygroundBrand }) {
   const [currentPage, setCurrentPage] = useState<DemoPage>("main");
 
   const tabStyle = (isActive: boolean) => ({
@@ -898,8 +907,8 @@ function App() {
         <a href="https://vite.dev" target="_blank">
           <img src={viteLogo} className="logo" alt="Vite logo" />
         </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
+        <a href={brand.url} target="_blank">
+          <img src={brand.logo} className={`logo ${brand.name.toLowerCase()}`} alt={`${brand.name} logo`} />
         </a>
       </div>
       <h1>GP Grid Demo</h1>
@@ -930,7 +939,7 @@ function App() {
       {currentPage === "live-insert" && <LiveInsertDemo />}
 
       <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
+        Click on the Vite and {brand.name} logos to learn more
       </p>
     </>
   );

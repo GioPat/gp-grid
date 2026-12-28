@@ -13,7 +13,7 @@ The packages are available under the `packages` folder, in particular:
 
 gp-grid comes with a skill available under the `.claude` subfolder.
 
-The repo contains also playgrounds that are used to smoke and quick test features and are available under `playgrounds`.
+The repo contains also playgrounds that are used to smoke and quick test features and are available under `playgrounds`. `playgrounds/vite-preact` has no app code of its own: it renders the `vite-react` sources (`App`, `ConformanceApp`) through `preact/compat`, so Preact support of `@gp-grid/react` is covered by the same conformance suite. Changes to those sources must keep working under Preact (`pnpm dev:preact`).
 
 `benchmarks/` holds the performance benchmarks (`tests/`), the cross-framework conformance suite (`conformance/`) and the feature demos (`demo/`). The demos are short Playwright recordings of the React playground, one per feature, that the external `gridcast` tool cuts into release videos; see Demos below.
 
