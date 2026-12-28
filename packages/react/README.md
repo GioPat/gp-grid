@@ -55,6 +55,44 @@ Use `npm`, `yarn` or `pnpm`
 pnpm add @gp-grid/react
 ```
 
+### Preact
+
+`@gp-grid/react` runs on Preact through `preact/compat`.
+
+Install Preact and satisfy the `react` peer dependency with the compat layer, so that React itself is never installed:
+
+```bash
+pnpm add @gp-grid/react preact react@npm:@preact/compat
+```
+
+With Vite, [`@preact/preset-vite`](https://github.com/preactjs/preset-vite) already aliases React to Preact. With other bundlers, add the aliases yourself:
+
+```js
+// webpack `resolve.alias`, `@rollup/plugin-alias`, esbuild `alias`, ...
+{
+  "react": "preact/compat",
+  "react-dom": "preact/compat",
+  "react/jsx-runtime": "preact/jsx-runtime",
+}
+```
+
+For TypeScript, resolve the React types to `preact/compat`:
+
+```jsonc
+// tsconfig.json
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "skipLibCheck": true,
+    "paths": {
+      "react": ["./node_modules/preact/compat/"],
+      "react/jsx-runtime": ["./node_modules/preact/jsx-runtime"]
+    }
+  }
+}
+```
+
 ## Quick Start
 
 ```tsx
