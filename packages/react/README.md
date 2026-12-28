@@ -93,6 +93,12 @@ For TypeScript, resolve the React types to `preact/compat`:
 }
 ```
 
+#### Differences from React
+
+- **Types:** Preact types `event.target` as a plain `EventTarget`, so read input values from `event.currentTarget` in custom editors and filters.
+- **Open editors:** when a column moves between the pinned and center regions, for example because the grid gets narrower, an editor open in it commits and closes in Chromium browsers. React keeps it open.
+- **Several grids on a page:** render them in one Preact root. Separate `render()` calls repeat the header ids that ARIA attributes refer to.
+
 ## Quick Start
 
 ```tsx
