@@ -20,6 +20,7 @@ import {
   useFilterGroups,
   type LocalFilterGroup,
 } from "./useFilterGroups";
+import { focusOnMount } from "../utils/focus";
 
 export interface TextFilterContentProps {
   distinctValues: CellValue[];
@@ -324,7 +325,7 @@ export function TextFilterContent({
                         onChange={(event) => updateCondition(groupIndex, conditionIndex, {
                           operator: event.target.value as TextFilterOperator,
                         })}
-                        autoFocus={groupIndex === 0 && conditionIndex === 0}
+                        ref={groupIndex === 0 && conditionIndex === 0 ? focusOnMount : undefined}
                       >
                         {operators.map((operator) => (
                           <option key={operator.value} value={operator.value}>

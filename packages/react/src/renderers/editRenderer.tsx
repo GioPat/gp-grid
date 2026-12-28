@@ -10,10 +10,8 @@ import type {
   EditRendererParams,
 } from "@gp-grid/core";
 import type { ReactEditRenderer } from "../types";
+import { focusOnMount } from "../utils/focus";
 import { getCellValue } from "./cellRenderer";
-
-/** Stable, so React calls it once when the editor mounts, not on every render. */
-const focusOnMount = (input: HTMLInputElement | null): void => input?.focus();
 
 export interface RenderEditCellOptions<TData> {
   column: ColumnDefinition;
